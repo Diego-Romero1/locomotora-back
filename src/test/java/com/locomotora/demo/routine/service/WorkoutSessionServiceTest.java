@@ -192,7 +192,7 @@ class WorkoutSessionServiceTest {
         WorkoutSessionRequest request = new WorkoutSessionRequest(
                 clientSessionId, routineId, thirdDayId,
                 "2026-11-11T19:00:00Z", "2026-11-11T18:00:00Z",
-                null, null, List.of(squat(set(1, 10, "80"))), null);
+                null, null, List.of(squat(set(1, 10, "80"))), null, null);
 
         ApiException exception = assertThrows(ApiException.class, () -> service.saveSession(request));
 
@@ -229,7 +229,7 @@ class WorkoutSessionServiceTest {
                 clientSessionId, null, null,
                 "2026-11-11T18:00:00Z", "2026-11-11T18:40:00Z",
                 7, "  ", List.of(new WorkoutSessionExerciseRequest(null, squatId, null, null, List.of(set(1, 5, "100")))),
-                null);
+                null, "  Sentadilla  ");
 
         service.saveSession(request);
 
@@ -238,6 +238,9 @@ class WorkoutSessionServiceTest {
         assertEquals(WorkoutSessionService.KIND_FREE, session.getValue().kind());
         assertNull(session.getValue().routineDayId());
         assertNull(session.getValue().notes());
+        // El titulo de la sesion libre es lo que muestra el historial.
+        assertEquals("Sentadilla", session.getValue().dayTitle());
+        assertNull(session.getValue().routineTitle());
         assertEquals(1, capturedSets().get(0).exercisePosition());
     }
 
@@ -283,7 +286,7 @@ class WorkoutSessionServiceTest {
         return new WorkoutSessionRequest(
                 clientSessionId, routineId, dayId,
                 "2026-11-11T18:02:00Z", "2026-11-11T18:56:00Z",
-                8, "Buena sesion", exercises, 15);
+                8, "Buena sesion", exercises, 15, "ignorado con rutina");
     }
 
     private WorkoutSessionExerciseRequest squat(WorkoutSetRequest... sets) {

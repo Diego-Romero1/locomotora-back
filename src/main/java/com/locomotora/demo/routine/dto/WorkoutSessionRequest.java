@@ -24,6 +24,8 @@ public record WorkoutSessionRequest(
         @Size(max = 2000) String notes,
         @NotEmpty @Size(max = 60) List<@Valid @NotNull WorkoutSessionExerciseRequest> exercises,
         /** Series que tenia el plan de hoy, hechas o no (para mostrar "5 de 15"). */
-        @Min(0) @Max(3000) Integer plannedSets
+        @Min(0) @Max(3000) Integer plannedSets,
+        /** Solo sesiones libres (sin rutina): como se muestra en el historial, p. ej. los ejercicios hechos. */
+        @Size(max = 160) String title
 ) {
 }

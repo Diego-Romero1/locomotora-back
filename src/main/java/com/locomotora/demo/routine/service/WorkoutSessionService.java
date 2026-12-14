@@ -92,7 +92,7 @@ public class WorkoutSessionService {
                 request.routineId(),
                 day == null ? null : day.id(),
                 routineTitle,
-                day == null ? null : day.title(),
+                day != null ? day.title() : request.routineId() == null ? blankToNull(request.title()) : null,
                 Timestamp.from(startedAt),
                 Timestamp.from(completedAt),
                 request.perceivedExertion(),
