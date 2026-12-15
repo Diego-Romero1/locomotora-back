@@ -74,16 +74,16 @@ class RoutineServiceTest {
         when(routineReadService.routineCategoriesAvailable()).thenReturn(true);
         when(routineWriteRepository.createRoutine(eq(userId), same(request), eq("BUILD_MUSCLE"), eq("MANUAL"), eq("INTERMEDIATE"), isNull(), eq(true)))
                 .thenReturn(routineId);
-        when(routineWriteRepository.createDay(eq(routineId), eq(1), eq("Torso"), isNull())).thenReturn(dayOneId);
-        when(routineWriteRepository.createDay(eq(routineId), eq(2), eq("Piernas"), isNull())).thenReturn(dayTwoId);
+        when(routineWriteRepository.createDay(eq(routineId), eq(1), eq("Torso"), isNull(), eq(List.of()))).thenReturn(dayOneId);
+        when(routineWriteRepository.createDay(eq(routineId), eq(2), eq("Piernas"), isNull(), eq(List.of()))).thenReturn(dayTwoId);
         when(routineWriteRepository.findOrCreateExercise(any(ExerciseRequest.class), any())).thenReturn(exerciseId);
         when(routineReadService.getRoutine(routineId)).thenReturn(response());
 
         routineService.createRoutine(request);
 
         verify(routineWriteRepository, never()).deleteDays(any());
-        verify(routineWriteRepository).createDay(routineId, 1, "Torso", null);
-        verify(routineWriteRepository).createDay(routineId, 2, "Piernas", null);
+        verify(routineWriteRepository).createDay(routineId, 1, "Torso", null, List.of());
+        verify(routineWriteRepository).createDay(routineId, 2, "Piernas", null, List.of());
         verify(routineWriteRepository, times(2)).insertRoutineExercise(any(UUID.class), eq(exerciseId), eq(1), any(ExerciseRequest.class));
     }
 
@@ -93,13 +93,13 @@ class RoutineServiceTest {
         when(routineReadService.routineCategoriesAvailable()).thenReturn(false);
         when(routineWriteRepository.createRoutine(eq(userId), same(request), eq("BUILD_MUSCLE"), eq("MANUAL"), eq("INTERMEDIATE"), isNull(), eq(false)))
                 .thenReturn(routineId);
-        when(routineWriteRepository.createDay(eq(routineId), eq(1), eq("Dia 1"), eq("General"))).thenReturn(dayOneId);
+        when(routineWriteRepository.createDay(eq(routineId), eq(1), eq("Dia 1"), eq("General"), eq(List.of()))).thenReturn(dayOneId);
         when(routineWriteRepository.findOrCreateExercise(any(ExerciseRequest.class), any())).thenReturn(exerciseId);
         when(routineReadService.getRoutine(routineId)).thenReturn(response());
 
         routineService.createRoutine(request);
 
-        verify(routineWriteRepository).createDay(routineId, 1, "Dia 1", "General");
+        verify(routineWriteRepository).createDay(routineId, 1, "Dia 1", "General", List.of());
         verify(routineWriteRepository).insertRoutineExercise(dayOneId, exerciseId, 1, request.exercises().getFirst());
     }
 
@@ -109,7 +109,7 @@ class RoutineServiceTest {
         when(routineReadService.routineCategoriesAvailable()).thenReturn(false);
         when(routineWriteRepository.updateRoutine(eq(routineId), eq(userId), same(request), eq("BUILD_MUSCLE"), eq("INTERMEDIATE"), isNull(), eq(false)))
                 .thenReturn(1);
-        when(routineWriteRepository.createDay(eq(routineId), eq(1), eq("Full body"), isNull())).thenReturn(dayOneId);
+        when(routineWriteRepository.createDay(eq(routineId), eq(1), eq("Full body"), isNull(), eq(List.of()))).thenReturn(dayOneId);
         when(routineWriteRepository.findOrCreateExercise(any(ExerciseRequest.class), any())).thenReturn(exerciseId);
         when(routineReadService.getRoutine(routineId)).thenReturn(response());
 
@@ -129,10 +129,10 @@ class RoutineServiceTest {
 
         routineService.updateRoutine(routineId, request);
 
-        verify(routineWriteRepository).updateDay(dayOneId, 1, "Torso", null);
+        verify(routineWriteRepository).updateDay(dayOneId, 1, "Torso", null, List.of());
         verify(routineWriteRepository).updateRoutineExercise(routineExerciseOneId, dayOneId, exerciseId, 1, kept);
         verify(routineWriteRepository).insertRoutineExercise(dayOneId, exerciseId, 2, added);
-        verify(routineWriteRepository, never()).createDay(any(), anyInt(), any(), any());
+        verify(routineWriteRepository, never()).createDay(any(), anyInt(), any(), any(), any());
         verify(routineWriteRepository, never()).deleteDays(any());
         verify(routineWriteRepository, never()).deleteRoutineExercises(any());
     }
@@ -179,11 +179,11 @@ class RoutineServiceTest {
         stubOwnedUpdate(request);
         when(routineWriteRepository.findDayIds(routineId)).thenReturn(Set.of());
         when(routineWriteRepository.findRoutineExerciseIds(routineId)).thenReturn(Set.of(routineExerciseOneId));
-        when(routineWriteRepository.createDay(routineId, 1, "Torso", null)).thenReturn(dayOneId);
+        when(routineWriteRepository.createDay(routineId, 1, "Torso", null, List.of())).thenReturn(dayOneId);
 
         routineService.updateRoutine(routineId, request);
 
-        verify(routineWriteRepository, never()).updateDay(any(), anyInt(), any(), any());
+        verify(routineWriteRepository, never()).updateDay(any(), anyInt(), any(), any(), any());
         verify(routineWriteRepository).updateRoutineExercise(routineExerciseOneId, dayOneId, exerciseId, 1, first);
         verify(routineWriteRepository).insertRoutineExercise(dayOneId, exerciseId, 2, repeated);
     }
@@ -212,6 +212,48 @@ class RoutineServiceTest {
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.status());
         verify(routineWriteRepository, never()).createRoutine(any(UUID.class), any(RoutineRequest.class), any(), any(), any(), any(), anyBoolean());
+    }
+
+    @Test
+    void createRoutineSavesWeekdaysSortedWithoutRepeats() {
+        RoutineRequest request = routineRequest(List.of(
+                new RoutineDayRequest(null, 1, "Torso", null, List.of(exercise("Press banca")), List.of(4, 1, 1)),
+                new RoutineDayRequest(null, 2, "Piernas", null, List.of(exercise("Sentadilla")), null)), null);
+        when(routineReadService.routineCategoriesAvailable()).thenReturn(false);
+        when(routineWriteRepository.createRoutine(any(UUID.class), any(RoutineRequest.class), any(), any(), any(), any(), anyBoolean()))
+                .thenReturn(routineId);
+        when(routineWriteRepository.findOrCreateExercise(any(ExerciseRequest.class), any())).thenReturn(exerciseId);
+        when(routineWriteRepository.createDay(any(), anyInt(), any(), any(), any())).thenReturn(dayOneId);
+        when(routineReadService.getRoutine(routineId)).thenReturn(response());
+
+        routineService.createRoutine(request);
+
+        verify(routineWriteRepository).createDay(routineId, 1, "Torso", null, List.of(1, 4));
+        verify(routineWriteRepository).createDay(routineId, 2, "Piernas", null, List.of());
+    }
+
+    @Test
+    void createRoutineRejectsWeekdayUsedByTwoDays() {
+        RoutineRequest request = routineRequest(List.of(
+                new RoutineDayRequest(null, 1, "Torso", null, List.of(exercise("Press banca")), List.of(1, 3)),
+                new RoutineDayRequest(null, 2, "Piernas", null, List.of(exercise("Sentadilla")), List.of(3))), null);
+        when(routineReadService.routineCategoriesAvailable()).thenReturn(false);
+
+        ApiException exception = assertThrows(ApiException.class, () -> routineService.createRoutine(request));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.status());
+        verify(routineWriteRepository, never()).createDay(any(), anyInt(), any(), any(), any());
+    }
+
+    @Test
+    void createRoutineRejectsInvalidWeekday() {
+        RoutineRequest request = routineRequest(List.of(
+                new RoutineDayRequest(null, 1, "Torso", null, List.of(exercise("Press banca")), List.of(0, 8))), null);
+        when(routineReadService.routineCategoriesAvailable()).thenReturn(false);
+
+        ApiException exception = assertThrows(ApiException.class, () -> routineService.createRoutine(request));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.status());
     }
 
     private RoutineRequest routineRequest(List<RoutineDayRequest> days, List<ExerciseRequest> exercises) {

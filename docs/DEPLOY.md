@@ -71,3 +71,27 @@ UPDATE users SET role = 'ADMIN', updated_at = now() WHERE email = '<tu email>';
 
 Se aplica en menos de un minuto (o al reiniciar el servicio). La sección aparece al volver a abrir Perfil. Para quitar el rol, `role = 'USER'`.
 
+
+## Recordatorios push "Hoy toca" (D5)
+
+El servidor manda el aviso unas 3 horas antes de la hora de entrenar del usuario (Perfil → Recordatorios),
+solo si ese día toca rutina y todavía no se hizo ni se saltó. Si la IA está disponible, el aviso trae un
+consejo del Coach; si no, sale sin consejo. Se envía por Expo Push, que entrega en Android a través de FCM.
+
+1. **Firebase:** crear un proyecto en https://console.firebase.google.com, agregar una app Android con el
+   paquete `com.locomotora.entrenamiento` y descargar `google-services.json` a la raíz de
+   `locomotora-frontend/` (el `app.config.js` lo toma solo si existe).
+2. **Clave de FCM en EAS:** en Firebase → Configuración del proyecto → Cuentas de servicio → "Generar nueva
+   clave privada" (JSON). Luego `npx eas credentials` → Android → `preview` → Google Service Account →
+   "Upload a Google Service Account Key for FCM V1" con ese JSON. Esa clave no va al repositorio.
+3. **APK nuevo:** `npm run build:apk` (el push necesita código nativo nuevo; una actualización OTA no alcanza).
+4. **Render → Environment:** `LOCOMOTORA_CRON_SECRET` = un texto largo al azar (por ejemplo,
+   `openssl rand -hex 32`). Opcional: `EXPO_ACCESS_TOKEN` solo si en Expo se activa "enhanced security" para push.
+5. **Cron externo** (por ejemplo https://cron-job.org, gratis): cada hora, `POST
+   https://locomotora-back.onrender.com/internal/reminders/tick` con la cabecera `X-Cron-Secret: <el secreto>`.
+   Render gratis duerme tras 15 min: el cron lo despierta, y 2 minutos después de arrancar (y cada 15 min
+   mientras está despierto) el servidor revisa los avisos. Para Argentina alcanza con cada hora de 09 a 02 UTC
+   (06 a 23 h locales); cada despertar gasta horas de cómputo de Neon, así que no conviene que sea más seguido.
+
+Sin `LOCOMOTORA_CRON_SECRET` el endpoint responde 404; el job interno igual revisa mientras el servidor está
+despierto. `LOCOMOTORA_REMINDERS_ENABLED=false` apaga el envío.

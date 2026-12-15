@@ -90,7 +90,7 @@ class RoutineBuilderBackendTest {
         when(routineReadService.routineCategoriesAvailable()).thenReturn(false);
         when(routineWriteRepository.createRoutine(eq(userId), eq(request), eq("BUILD_MUSCLE"), eq("AI"), isNull(), isNull(), eq(false)))
                 .thenReturn(routineId);
-        when(routineWriteRepository.createDay(eq(routineId), anyInt(), anyString(), any())).thenReturn(UUID.randomUUID());
+        when(routineWriteRepository.createDay(eq(routineId), anyInt(), anyString(), any(), any())).thenReturn(UUID.randomUUID());
         when(routineWriteRepository.findOrCreateExercise(any(ExerciseRequest.class), eq(userId))).thenReturn(exerciseId);
 
         routineService.createRoutine(request);
@@ -121,7 +121,7 @@ class RoutineBuilderBackendTest {
         when(routineReadService.routineCategoriesAvailable()).thenReturn(false);
         ArgumentCaptor<RoutineRequest> captor = ArgumentCaptor.forClass(RoutineRequest.class);
         when(routineWriteRepository.createRoutine(eq(userId), captor.capture(), any(), any(), any(), any(), anyBoolean())).thenReturn(copyId);
-        when(routineWriteRepository.createDay(eq(copyId), eq(1), eq("Lower A"), eq("Cuádriceps, Glúteos"))).thenReturn(UUID.randomUUID());
+        when(routineWriteRepository.createDay(eq(copyId), eq(1), eq("Lower A"), eq("Cuádriceps, Glúteos"), eq(java.util.List.of()))).thenReturn(UUID.randomUUID());
         when(routineWriteRepository.findOrCreateExercise(any(ExerciseRequest.class), eq(userId))).thenReturn(exerciseId);
         when(routineReadService.getRoutine(copyId)).thenReturn(original);
 
@@ -137,7 +137,7 @@ class RoutineBuilderBackendTest {
         assertEquals(8, day.exercises().get(0).repsMin());
         assertNull(day.exercises().get(0).reps());
         assertEquals(30, day.exercises().get(1).reps());
-        verify(routineWriteRepository, never()).updateDay(any(), anyInt(), any(), any());
+        verify(routineWriteRepository, never()).updateDay(any(), anyInt(), any(), any(), any());
     }
 
     @Test
@@ -152,7 +152,7 @@ class RoutineBuilderBackendTest {
         when(routineReadService.routineCategoriesAvailable()).thenReturn(false);
         ArgumentCaptor<RoutineRequest> captor = ArgumentCaptor.forClass(RoutineRequest.class);
         when(routineWriteRepository.createRoutine(eq(userId), captor.capture(), any(), any(), any(), any(), anyBoolean())).thenReturn(copyId);
-        when(routineWriteRepository.createDay(any(), anyInt(), any(), any())).thenReturn(UUID.randomUUID());
+        when(routineWriteRepository.createDay(any(), anyInt(), any(), any(), any())).thenReturn(UUID.randomUUID());
         when(routineWriteRepository.findOrCreateExercise(any(ExerciseRequest.class), any())).thenReturn(exerciseId);
 
         routineService.duplicateRoutine(routineId, "(copy)");

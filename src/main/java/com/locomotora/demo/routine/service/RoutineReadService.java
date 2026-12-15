@@ -66,7 +66,11 @@ public class RoutineReadService {
     }
 
     public RoutineResponse getRoutine(UUID id) {
-        UUID userId = CurrentUser.id();
+        return getRoutine(id, CurrentUser.id());
+    }
+
+    /** Rutina activa de un usuario dado (procesos sin pedido, como los recordatorios). */
+    public RoutineResponse getRoutine(UUID id, UUID userId) {
         boolean categoriesAvailable = routineRepository.routineCategoriesAvailable();
         RoutineHeader header = routineRepository.findActiveRoutine(id, userId, categoriesAvailable)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Routine not found"));
@@ -116,7 +120,8 @@ public class RoutineReadService {
                 day.dayIndex(),
                 day.title(),
                 day.focus(),
-                routineRepository.findExercisesForDay(day.id())
+                routineRepository.findExercisesForDay(day.id()),
+                day.weekdays()
         );
     }
 }

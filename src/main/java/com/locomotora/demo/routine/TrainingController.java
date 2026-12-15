@@ -6,7 +6,12 @@ import com.locomotora.demo.routine.service.TrainingService;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,6 +27,22 @@ public class TrainingController {
     @GetMapping("/today")
     public TodayResponse today(@RequestParam(required = false) String tz) {
         return trainingService.today(tz, Instant.now());
+    }
+
+    /** D2: saltar el dia que tocaba en {@code date} (por defecto hoy). Responde Hoy actualizado. */
+    @PostMapping("/today/skips")
+    public TodayResponse skip(@Valid @RequestBody SkipRequest request, @RequestParam(required = false) String tz) {
+        return trainingService.skipDay(request.routineDayId(), request.date(), true, tz, Instant.now());
+    }
+
+    /** D2: deshacer "Saltar". */
+    @DeleteMapping("/today/skips")
+    public TodayResponse unskip(@RequestParam UUID routineDayId, @RequestParam(required = false) String date,
+                                @RequestParam(required = false) String tz) {
+        return trainingService.skipDay(routineDayId, date, false, tz, Instant.now());
+    }
+
+    public record SkipRequest(@NotNull UUID routineDayId, String date) {
     }
 
     /** {@code ids} separados por coma. */

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -159,6 +160,42 @@ class CurrentRoutineServiceTest {
 
         assertEquals(HttpStatus.NOT_FOUND, exception.status());
         verify(routineWriteRepository, never()).setCurrentRoutine(any(), any());
+    }
+
+    @Test
+    void withWeekdaysTheNextDayFollowsTheCalendarLikeToday() {
+        // A lunes, B miercoles, C viernes. Miercoles 16 dic en Buenos Aires; el lunes se hizo A y nada mas.
+        RoutineResponse scheduled = new RoutineResponse(
+                chosen.toString(), "Torso/Pierna", null, null, null, 60, 3, null, null, null, "MANUAL", false, null,
+                List.of(
+                        new RoutineDayResponse(dayA.toString(), 1, "A", null, List.of(), List.of(1)),
+                        new RoutineDayResponse(dayB.toString(), 2, "B", null, List.of(), List.of(3)),
+                        new RoutineDayResponse(dayC.toString(), 3, "C", null, List.of(), List.of(5))),
+                List.of());
+        java.time.ZoneId zone = java.time.ZoneId.of("America/Argentina/Buenos_Aires");
+        when(statsRepository.findDaySessions(userId, chosen))
+                .thenReturn(List.of(new DaySession(dayA, Instant.parse("2026-12-14T22:00:00Z"))));
+        when(statsRepository.findWeekSessions(eq(userId), eq(zone.getId()), any(), any()))
+                .thenReturn(List.of(new com.locomotora.demo.routine.dto.TodayResponse.WeekSession("2026-12-14", dayA.toString(), "A")));
+        when(statsRepository.findSkips(userId, java.time.LocalDate.of(2026, 12, 14), java.time.LocalDate.of(2026, 12, 16)))
+                .thenReturn(java.util.Set.of());
+
+        RoutineResponse decorated = service.decorate(scheduled, userId, Optional.of(chosen), zone, Instant.parse("2026-12-16T15:00:00Z"));
+
+        assertEquals("TRAIN", decorated.plan().status());
+        assertEquals(dayB.toString(), decorated.nextDayId());
+        assertEquals(List.of(dayA.toString()), decorated.plan().doneDayIds());
+    }
+
+    @Test
+    void withoutWeekdaysThereIsNoPlanAndTheCycleDecides() {
+        when(statsRepository.findDaySessions(userId, chosen)).thenReturn(List.of());
+
+        RoutineResponse decorated = service.decorate(routine(chosen, false), userId, Optional.of(chosen));
+
+        assertEquals(null, decorated.plan());
+        assertEquals(dayA.toString(), decorated.nextDayId());
+        verify(statsRepository, never()).findWeekSessions(any(), any(), any(), any());
     }
 
     private static RoutineDayResponse day(RoutineResponse routine, UUID id) {

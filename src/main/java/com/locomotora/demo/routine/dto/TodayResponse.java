@@ -12,8 +12,32 @@ public record TodayResponse(
         Week week,
         int weekStreak,
         WorkoutSessionResponse lastSession,
-        Progress progress
+        Progress progress,
+        /** D2: solo con rutina por dias de la semana; null si la rutina sigue las vueltas. */
+        Plan plan
 ) {
+    /**
+     * Que toca hoy con dias de la semana. {@code status}: TRAIN (toca el de hoy), PENDING (quedo uno de antes y va
+     * primero), DONE (hecho) o REST (descanso). {@code suggestedDate} es la fecha en que tocaba lo sugerido.
+     * {@code next}: proximo dia que toca despues de hoy. Fechas yyyy-MM-dd en la zona pedida.
+     */
+    public record Plan(
+            String status,
+            String suggestedDayId,
+            String suggestedDate,
+            String todayDayId,
+            boolean todaySkipped,
+            boolean trainedToday,
+            List<PlanDay> pending,
+            PlanDay next,
+            /** D4: dias de la rutina ya entrenados esta semana (ids). */
+            List<String> doneDayIds
+    ) {
+    }
+
+    public record PlanDay(String dayId, String date) {
+    }
+
     /**
      * {@code trainedDates} en la zona horaria pedida, formato yyyy-MM-dd. {@code sessions}: cada entrenamiento
      * de la semana con su fecha y el dia de rutina, para nombrar los dias del calendario.

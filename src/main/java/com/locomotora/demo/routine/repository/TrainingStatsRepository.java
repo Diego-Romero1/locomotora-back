@@ -343,4 +343,60 @@ public class TrainingStatsRepository {
                 userId
         ).stream().filter(java.util.Objects::nonNull).findFirst();
     }
+
+    // -----------------------------------------------------------------------
+    // D2: dias saltados
+
+    /** Dias de rutina saltados entre dos fechas (inclusive). */
+    public java.util.Set<com.locomotora.demo.routine.service.TrainingCalendar.Occurrence> findSkips(
+            UUID userId, LocalDate from, LocalDate to) {
+        return new java.util.HashSet<>(jdbcTemplate.query(
+                """
+                SELECT routine_day_id, occurrence_date
+                FROM routine_day_skips
+                WHERE user_id = ? AND occurrence_date BETWEEN ? AND ?
+                """,
+                (rs, rowNum) -> new com.locomotora.demo.routine.service.TrainingCalendar.Occurrence(
+                        rs.getObject("routine_day_id", UUID.class),
+                        rs.getObject("occurrence_date", LocalDate.class)),
+                userId,
+                from,
+                to));
+    }
+
+    /** El dia es de una rutina activa del usuario. */
+    public boolean isOwnedRoutineDay(UUID userId, UUID routineDayId) {
+        Boolean owned = jdbcTemplate.queryForObject(
+                """
+                SELECT EXISTS (
+                    SELECT 1 FROM routine_days rd
+                    JOIN routines r ON r.id = rd.routine_id
+                    WHERE rd.id = ? AND r.user_id = ? AND r.is_active
+                )
+                """,
+                Boolean.class,
+                routineDayId,
+                userId);
+        return Boolean.TRUE.equals(owned);
+    }
+
+    public void insertSkip(UUID userId, UUID routineDayId, LocalDate date) {
+        jdbcTemplate.update(
+                """
+                INSERT INTO routine_day_skips (user_id, routine_day_id, occurrence_date)
+                VALUES (?, ?, ?)
+                ON CONFLICT DO NOTHING
+                """,
+                userId,
+                routineDayId,
+                date);
+    }
+
+    public void deleteSkip(UUID userId, UUID routineDayId, LocalDate date) {
+        jdbcTemplate.update(
+                "DELETE FROM routine_day_skips WHERE user_id = ? AND routine_day_id = ? AND occurrence_date = ?",
+                userId,
+                routineDayId,
+                date);
+    }
 }

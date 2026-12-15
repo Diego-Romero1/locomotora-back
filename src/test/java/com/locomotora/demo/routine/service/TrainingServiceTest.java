@@ -83,7 +83,7 @@ class TrainingServiceTest {
                 .thenReturn(Optional.of(new RoutineCandidate(trainedRoutine, Instant.parse("2026-11-09T19:00:00Z"))));
         when(statsRepository.findLatestUpdatedActiveRoutine(userId))
                 .thenReturn(Optional.of(new RoutineCandidate(trainedRoutine, Instant.parse("2026-10-01T10:00:00Z"))));
-        when(routineReadService.getRoutine(trainedRoutine)).thenReturn(routine(trainedRoutine, 2));
+        when(routineReadService.getRoutine(trainedRoutine, userId)).thenReturn(routine(trainedRoutine, 2));
         when(statsRepository.findDaySessions(userId, trainedRoutine))
                 .thenReturn(List.of(new DaySession(dayOne, Instant.parse("2026-11-09T19:00:00Z"))));
         when(statsRepository.findTrainedDates(eq(userId), anyString(), any())).thenReturn(List.of(LocalDate.of(2026, 11, 9)));
@@ -105,7 +105,7 @@ class TrainingServiceTest {
                 .thenReturn(Optional.of(new RoutineCandidate(trainedRoutine, Instant.parse("2026-11-09T19:00:00Z"))));
         when(statsRepository.findLatestUpdatedActiveRoutine(userId))
                 .thenReturn(Optional.of(new RoutineCandidate(newRoutine, Instant.parse("2026-11-10T12:00:00Z"))));
-        when(routineReadService.getRoutine(newRoutine)).thenReturn(routine(newRoutine, 4));
+        when(routineReadService.getRoutine(newRoutine, userId)).thenReturn(routine(newRoutine, 4));
 
         TodayResponse today = service.today(null, now);
 
@@ -117,7 +117,7 @@ class TrainingServiceTest {
     @Test
     void theChosenRoutineIsTodaysEvenIfANewerOneWasCreated() {
         when(statsRepository.findChosenCurrentRoutine(userId)).thenReturn(Optional.of(trainedRoutine));
-        when(routineReadService.getRoutine(trainedRoutine)).thenReturn(routine(trainedRoutine, 2));
+        when(routineReadService.getRoutine(trainedRoutine, userId)).thenReturn(routine(trainedRoutine, 2));
         when(statsRepository.findDaySessions(userId, trainedRoutine))
                 .thenReturn(List.of(
                         new DaySession(dayOne, Instant.parse("2026-11-09T19:00:00Z")),
@@ -198,6 +198,48 @@ class TrainingServiceTest {
         ApiException exception = assertThrows(ApiException.class, () -> service.lastPerformance(ids));
         assertEquals(HttpStatus.BAD_REQUEST, exception.status());
         verify(statsRepository, never()).findLastSessions(any(), any());
+    }
+
+    @Test
+    void scheduledRoutineGetsATodayPlanAndThePendingDayFirst() {
+        when(statsRepository.findChosenCurrentRoutine(userId)).thenReturn(Optional.of(trainedRoutine));
+        // Upper A los lunes, Lower A los miercoles. En Buenos Aires es miercoles 11 y el lunes no se entreno.
+        when(routineReadService.getRoutine(trainedRoutine, userId)).thenReturn(new RoutineResponse(
+                trainedRoutine.toString(), "Rutina", null, null, null, 60, 2, null, null, null, "MANUAL", false, null,
+                List.of(
+                        new RoutineDayResponse(dayOne.toString(), 1, "Upper A", null, List.of(), List.of(1)),
+                        new RoutineDayResponse(dayTwo.toString(), 2, "Lower A", null, List.of(), List.of(3))),
+                List.of()));
+        when(statsRepository.findSkips(userId, LocalDate.of(2026, 11, 9), LocalDate.of(2026, 11, 11))).thenReturn(java.util.Set.of());
+
+        TodayResponse today = service.today("America/Argentina/Buenos_Aires", now);
+
+        assertEquals("PENDING", today.plan().status());
+        assertEquals(dayOne.toString(), today.plan().suggestedDayId());
+        assertEquals("2026-11-09", today.plan().suggestedDate());
+        assertEquals(dayTwo.toString(), today.plan().todayDayId());
+        assertEquals(dayOne.toString(), today.nextDayId());
+    }
+
+    @Test
+    void routineWithoutWeekdaysHasNoPlan() {
+        when(statsRepository.findChosenCurrentRoutine(userId)).thenReturn(Optional.of(trainedRoutine));
+        when(routineReadService.getRoutine(trainedRoutine, userId)).thenReturn(routine(trainedRoutine, 2));
+
+        assertNull(service.today("UTC", now).plan());
+    }
+
+    @Test
+    void skipRejectsFutureDatesAndForeignDays() {
+        ApiException future = assertThrows(ApiException.class,
+                () -> service.skipDay(dayOne, "2026-11-13", true, "UTC", now));
+        assertEquals(HttpStatus.BAD_REQUEST, future.status());
+
+        when(statsRepository.isOwnedRoutineDay(userId, dayOne)).thenReturn(false);
+        ApiException foreign = assertThrows(ApiException.class,
+                () -> service.skipDay(dayOne, "2026-11-12", true, "UTC", now));
+        assertEquals(HttpStatus.NOT_FOUND, foreign.status());
+        verify(statsRepository, never()).insertSkip(any(), any(), any());
     }
 
     private RoutineResponse routine(UUID id, Integer daysPerWeek) {

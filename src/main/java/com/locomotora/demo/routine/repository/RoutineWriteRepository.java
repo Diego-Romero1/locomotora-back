@@ -2,8 +2,10 @@ package com.locomotora.demo.routine.repository;
 
 import com.locomotora.demo.routine.dto.ExerciseRequest;
 import com.locomotora.demo.routine.dto.RoutineRequest;
+import com.locomotora.demo.routine.model.Weekdays;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -173,24 +175,34 @@ public class RoutineWriteRepository {
         );
     }
 
-    public void updateDay(UUID dayId, int dayIndex, String title, String focus) {
+    public void updateDay(UUID dayId, int dayIndex, String title, String focus, List<Integer> weekdays) {
         jdbcTemplate.update(
-                "UPDATE routine_days SET day_index = ?, title = ?, focus = ?, updated_at = now() WHERE id = ?",
+                """
+                UPDATE routine_days
+                SET day_index = ?, title = ?, focus = ?, weekdays = CAST(? AS smallint[]), updated_at = now()
+                WHERE id = ?
+                """,
                 dayIndex,
                 title,
                 focus,
+                Weekdays.literal(weekdays),
                 dayId
         );
     }
 
-    public UUID createDay(UUID routineId, int dayIndex, String title, String focus) {
+    public UUID createDay(UUID routineId, int dayIndex, String title, String focus, List<Integer> weekdays) {
         return jdbcTemplate.queryForObject(
-                "INSERT INTO routine_days (routine_id, day_index, title, focus) VALUES (?, ?, ?, ?) RETURNING id",
+                """
+                INSERT INTO routine_days (routine_id, day_index, title, focus, weekdays)
+                VALUES (?, ?, ?, ?, CAST(? AS smallint[]))
+                RETURNING id
+                """,
                 UUID.class,
                 routineId,
                 dayIndex,
                 title,
-                focus
+                focus,
+                Weekdays.literal(weekdays)
         );
     }
 

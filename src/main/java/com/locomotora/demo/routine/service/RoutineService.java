@@ -6,6 +6,7 @@ import com.locomotora.demo.routine.dto.ExerciseRequest;
 import com.locomotora.demo.routine.dto.RoutineDayRequest;
 import com.locomotora.demo.routine.dto.RoutineRequest;
 import com.locomotora.demo.routine.dto.RoutineResponse;
+import com.locomotora.demo.routine.model.Weekdays;
 import com.locomotora.demo.routine.repository.RoutineWriteRepository;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -81,7 +82,8 @@ public class RoutineService {
                         day.dayIndex(),
                         day.title(),
                         day.focus(),
-                        day.exercises().stream().map(RoutineService::copyExercise).toList()))
+                        day.exercises().stream().map(RoutineService::copyExercise).toList(),
+                        day.weekdays()))
                 .toList();
         String source = "AI".equals(original.source()) || "TEMPLATE".equals(original.source()) ? original.source() : "MANUAL";
         return createRoutine(new RoutineRequest(
@@ -135,10 +137,20 @@ public class RoutineService {
 
     private List<RoutineDayRequest> normalizeDays(RoutineRequest request) {
         if (request.days() != null && !request.days().isEmpty()) {
-            return request.days().stream()
+            List<RoutineDayRequest> days = request.days().stream()
                     .sorted(Comparator.comparing(day -> day.dayIndex() == null ? Integer.MAX_VALUE : day.dayIndex()))
                     .map(this::validateDay)
                     .toList();
+            // Un dia de la semana tiene un solo dia de rutina: si no, "hoy toca" seria ambiguo.
+            Set<Integer> usedWeekdays = new HashSet<>();
+            for (RoutineDayRequest day : days) {
+                for (Integer weekday : day.weekdays()) {
+                    if (!usedWeekdays.add(weekday)) {
+                        throw new ApiException(HttpStatus.BAD_REQUEST, "A weekday can only have one routine day");
+                    }
+                }
+            }
+            return days;
         }
 
         if (request.exercises() != null && !request.exercises().isEmpty()) {
@@ -164,12 +176,17 @@ public class RoutineService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Each routine day needs at least one exercise");
         }
         String title = normalizeText(day.title());
+        List<Integer> weekdays = Weekdays.normalize(day.weekdays());
+        if (weekdays == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Weekdays must be between 1 (Monday) and 7 (Sunday)");
+        }
         return new RoutineDayRequest(
                 day.id(),
                 dayIndex,
                 title == null ? "Dia " + dayIndex : title,
                 normalizeText(day.focus()),
-                exercises
+                exercises,
+                weekdays
         );
     }
 
@@ -235,10 +252,10 @@ public class RoutineService {
             UUID requestedDayId = parseUuid(day.id());
             UUID routineDayId;
             if (requestedDayId != null && existingDayIds.contains(requestedDayId) && keptDayIds.add(requestedDayId)) {
-                routineWriteRepository.updateDay(requestedDayId, dayIndex, day.title(), day.focus());
+                routineWriteRepository.updateDay(requestedDayId, dayIndex, day.title(), day.focus(), day.weekdays());
                 routineDayId = requestedDayId;
             } else {
-                routineDayId = routineWriteRepository.createDay(routineId, dayIndex, day.title(), day.focus());
+                routineDayId = routineWriteRepository.createDay(routineId, dayIndex, day.title(), day.focus(), day.weekdays());
             }
 
             int position = 1;

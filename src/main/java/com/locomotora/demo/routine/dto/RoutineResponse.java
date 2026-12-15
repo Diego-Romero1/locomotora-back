@@ -27,20 +27,22 @@ public record RoutineResponse(
         boolean current,
         String lastTrainedAt,
         String nextDayId,
-        String roundStartedAt
+        String roundStartedAt,
+        /** D4: con dias de la semana, que toca hoy en esta rutina (como en Hoy); null si sigue las vueltas. */
+        TodayResponse.Plan plan
 ) {
     public RoutineResponse(String id, String title, String description, String objective, String difficulty,
                            Integer estimatedDurationMinutes, Integer daysPerWeek, String categoryId, String categoryName,
                            String routineSplit, String source, boolean isTemplate, String templateKey,
                            List<RoutineDayResponse> days, List<ExerciseResponse> exercises) {
         this(id, title, description, objective, difficulty, estimatedDurationMinutes, daysPerWeek, categoryId,
-                categoryName, routineSplit, source, isTemplate, templateKey, days, exercises, false, null, null, null);
+                categoryName, routineSplit, source, isTemplate, templateKey, days, exercises, false, null, null, null, null);
     }
 
     public RoutineResponse withTraining(boolean isCurrent, String lastTrained, String nextDay, String roundStart,
-                                        List<RoutineDayResponse> trainedDays) {
+                                        List<RoutineDayResponse> trainedDays, TodayResponse.Plan dayPlan) {
         return new RoutineResponse(id, title, description, objective, difficulty, estimatedDurationMinutes, daysPerWeek,
                 categoryId, categoryName, routineSplit, source, isTemplate, templateKey, trainedDays, exercises,
-                isCurrent, lastTrained, nextDay, roundStart);
+                isCurrent, lastTrained, nextDay, roundStart, dayPlan);
     }
 }

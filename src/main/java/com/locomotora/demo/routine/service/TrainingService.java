@@ -75,9 +75,7 @@ public class TrainingService {
         LocalDate today = now.atZone(zone).toLocalDate();
 
         // La rutina actual (elegida o deducida) con su ciclo: el dia que toca viene calculado.
-        Optional<UUID> currentId = currentRoutineService.resolve(userId);
-        Optional<RoutineResponse> routine = currentId
-                .map(id -> currentRoutineService.decorate(currentRoutineService.readRoutine(id), userId, currentId));
+        Optional<RoutineResponse> routine = currentRoutineService.currentFor(userId, zone, now);
         String nextDayId = routine.map(RoutineResponse::nextDayId).orElse(null);
         int target = targetDays(userId, routine);
 
@@ -97,14 +95,46 @@ public class TrainingService {
                 userId, zone.getId(), weekStart.atStartOfDay(zone).toInstant(),
                 weekStart.plusWeeks(1).atStartOfDay(zone).toInstant());
 
+        // D2: con dias de la semana, lo que toca sale del calendario (lo calcula decorate, igual que en Rutinas).
+        TodayResponse.Plan plan = routine.map(RoutineResponse::plan).orElse(null);
+
         return new TodayResponse(
                 routine.orElse(null),
                 nextDayId,
                 new TodayResponse.Week(weekStart.toString(), thisWeek, target, weekSessions),
                 TrainingCalendar.weekStreak(trainedDates, today, target),
                 lastSession,
-                progress(userId, zone, today, trainedDates, target)
+                progress(userId, zone, today, trainedDates, target),
+                plan
         );
+    }
+
+    /**
+     * D2: saltar el dia de rutina que tocaba en {@code date} (hoy o pendiente de esta semana). Con {@code skip}
+     * false se deshace. Devuelve Hoy actualizado.
+     */
+    public TodayResponse skipDay(UUID routineDayId, String date, boolean skip, String timeZone, Instant now) {
+        UUID userId = CurrentUser.id();
+        ZoneId zone = parseZone(timeZone);
+        LocalDate today = now.atZone(zone).toLocalDate();
+        LocalDate occurrence;
+        try {
+            occurrence = date == null || date.isBlank() ? today : LocalDate.parse(date.trim());
+        } catch (java.time.format.DateTimeParseException invalid) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "date must be yyyy-MM-dd");
+        }
+        if (occurrence.isAfter(today) || occurrence.isBefore(TrainingCalendar.weekStart(today))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Only days of this week up to today can be skipped");
+        }
+        if (!statsRepository.isOwnedRoutineDay(userId, routineDayId)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Routine day not found");
+        }
+        if (skip) {
+            statsRepository.insertSkip(userId, routineDayId, occurrence);
+        } else {
+            statsRepository.deleteSkip(userId, routineDayId, occurrence);
+        }
+        return today(timeZone, now);
     }
 
     /** Tarjetas de progreso de Hoy: semanas cumplidas, entrenos del mes, volumen semanal y ultimo record. */
@@ -149,7 +179,7 @@ public class TrainingService {
         return Math.min(7, Math.max(1, value));
     }
 
-    static ZoneId parseZone(String timeZone) {
+    public static ZoneId parseZone(String timeZone) {
         if (timeZone == null || timeZone.isBlank()) {
             return ZoneOffset.UTC;
         }

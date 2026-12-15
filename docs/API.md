@@ -53,6 +53,14 @@ Tambien se aceptan URLs de ngrok (`https://*.ngrok-free.app`).
 | `GET`    | `/goals`                            | Objetivos                                                       |
 | `PUT`    | `/goals`                            | Reemplazo total de objetivos                                    |
 | `GET`    | `/today?tz=`                        | Pantalla Hoy: rutina actual, dia que toca, semana, racha        |
+| `POST`   | `/today/skips?tz=`                  | D2: saltar el dia que tocaba (`{routineDayId, date}`)            |
+| `DELETE` | `/today/skips?routineDayId=&date=`  | D2: deshacer "Saltar"                                            |
+| `GET`    | `/today/coach-tip?tz=`              | D3: consejo del Coach del dia de descanso (READY/UNAVAILABLE)    |
+| `GET`    | `/me/reminders`                     | D5: ajustes de recordatorios (on/off, hora de entrenar, zona)    |
+| `PUT`    | `/me/reminders`                     | D5: cambiar ajustes de recordatorios                             |
+| `POST`   | `/me/push-devices`                  | D5: registrar el token de Expo Push del telefono                 |
+| `DELETE` | `/me/push-devices?token=`           | D5: quitar el telefono (al cerrar sesion)                        |
+| `POST`   | `/internal/reminders/tick`          | D5: cron externo (cabecera `X-Cron-Secret`), revisa los avisos   |
 | `GET`    | `/routine`                          | Legado: ultima rutina activa modificada. La app usa `/today`    |
 | `GET`    | `/routines?categoryId=`             | Rutinas del usuario (filtro opcional por categoria)             |
 | `GET`    | `/routines/{id}`                    | Rutina del usuario                                              |

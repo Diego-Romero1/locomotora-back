@@ -6,6 +6,7 @@ import com.locomotora.demo.routine.dto.ExerciseGroups;
 import com.locomotora.demo.routine.dto.ExerciseResponse;
 import com.locomotora.demo.routine.dto.RoutineCategoryResponse;
 import com.locomotora.demo.routine.model.RoutineDayHeader;
+import com.locomotora.demo.routine.model.Weekdays;
 import com.locomotora.demo.routine.model.RoutineHeader;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -129,7 +130,7 @@ public class RoutineRepository {
     public List<RoutineDayHeader> findDays(UUID routineId) {
         return jdbcTemplate.query(
                 """
-                SELECT id, day_index, title, focus
+                SELECT id, day_index, title, focus, weekdays
                 FROM routine_days
                 WHERE routine_id = ?
                 ORDER BY day_index
@@ -277,7 +278,8 @@ public class RoutineRepository {
                 rs.getObject("id", UUID.class),
                 rs.getInt("day_index"),
                 rs.getString("title"),
-                rs.getString("focus")
+                rs.getString("focus"),
+                Weekdays.read(rs.getArray("weekdays"))
         );
     }
 
