@@ -1,0 +1,23 @@
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT:10000} {
+	# Responde el propio proxy: asi Render lo da por sano aunque el VPS este detenido durante el corte.
+	handle /actuator/health {
+		header Content-Type application/json
+		respond `{"status":"UP"}` 200
+	}
+
+	handle {
+		reverse_proxy {$VPS_URL} {
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	handle_errors 502 503 504 {
+		header Content-Type "application/json; charset=utf-8"
+		respond `{"error":"El servidor está en mantenimiento. Probá de nuevo en unos minutos."}` 503
+	}
+}

@@ -1,0 +1,10 @@
+# HTTPS automatico (Let's Encrypt) para el dominio de deploy/.env.
+{$DOMINIO} {
+	reverse_proxy backend:8080
+
+	# Backend apagado (migracion o reinicio): la app muestra el campo "error".
+	handle_errors 502 503 504 {
+		header Content-Type "application/json; charset=utf-8"
+		respond `{"error":"El servidor está en mantenimiento. Probá de nuevo en unos minutos."}` 503
+	}
+}

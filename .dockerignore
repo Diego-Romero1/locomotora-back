@@ -7,3 +7,5 @@ mvnw:Zone.Identifier
 mvnw.cmd:Zone.Identifier
 pom.xml:Zone.Identifier.env
 .env.*
+
+deploy/

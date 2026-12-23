@@ -1,0 +1,1448 @@
+{
+  "_comment": "Casos compartidos de los calculos de progreso (V1). Copia canonica en locomotora-backend/src/test/resources/insights/insights-fixtures.json; la app tiene una copia identica. Resultados de un calculo de referencia independiente.",
+  "tolerance": 0.01,
+  "bands": [
+    {
+      "sets": 0,
+      "band": "LOW"
+    },
+    {
+      "sets": 4.5,
+      "band": "LOW"
+    },
+    {
+      "sets": 5,
+      "band": "BUILDING"
+    },
+    {
+      "sets": 9.5,
+      "band": "BUILDING"
+    },
+    {
+      "sets": 10,
+      "band": "SOLID"
+    },
+    {
+      "sets": 20,
+      "band": "SOLID"
+    },
+    {
+      "sets": 20.5,
+      "band": "HIGH"
+    }
+  ],
+  "weeklyAverages": [
+    {
+      "sets": 12,
+      "days": 7,
+      "average": 12.0
+    },
+    {
+      "sets": 48,
+      "days": 30,
+      "average": 11.2
+    },
+    {
+      "sets": 48,
+      "days": 31,
+      "average": 10.8387
+    },
+    {
+      "sets": 6,
+      "days": 3,
+      "average": 6.0
+    },
+    {
+      "sets": 0,
+      "days": 14,
+      "average": 0.0
+    },
+    {
+      "sets": 26,
+      "days": 14,
+      "average": 13.0
+    }
+  ],
+  "sessions": [
+    {
+      "name": "Sesión de la propuesta: Torso A, 19 de 20 series",
+      "input": {
+        "plannedSets": 20,
+        "exercises": [
+          {
+            "name": "Press de banca plano",
+            "muscles": [
+              {
+                "muscle": "Pecho",
+                "share": 1
+              },
+              {
+                "muscle": "Tríceps",
+                "share": 0.5
+              },
+              {
+                "muscle": "Hombros",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": 120,
+            "previousBestE1rmKg": 91.83,
+            "sets": [
+              {
+                "weightKg": 75,
+                "reps": 8,
+                "completedAt": "2026-12-23T18:03:00Z"
+              },
+              {
+                "weightKg": 75,
+                "reps": 8,
+                "completedAt": "2026-12-23T18:05:52Z"
+              },
+              {
+                "weightKg": 75,
+                "reps": 8,
+                "completedAt": "2026-12-23T18:08:44Z"
+              },
+              {
+                "weightKg": 75,
+                "reps": 7,
+                "completedAt": "2026-12-23T18:11:36Z"
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 72.5,
+                "reps": 8
+              },
+              {
+                "weightKg": 72.5,
+                "reps": 8
+              },
+              {
+                "weightKg": 72.5,
+                "reps": 7
+              },
+              {
+                "weightKg": 72.5,
+                "reps": 7
+              }
+            ]
+          },
+          {
+            "name": "Remo con barra",
+            "muscles": [
+              {
+                "muscle": "Espalda",
+                "share": 1
+              },
+              {
+                "muscle": "Bíceps",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": 120,
+            "previousBestE1rmKg": 90,
+            "sets": [
+              {
+                "weightKg": 65,
+                "reps": 10,
+                "completedAt": "2026-12-23T18:15:00Z"
+              },
+              {
+                "weightKg": 65,
+                "reps": 10,
+                "completedAt": "2026-12-23T18:18:00Z"
+              },
+              {
+                "weightKg": 65,
+                "reps": 9,
+                "completedAt": "2026-12-23T18:21:00Z"
+              },
+              {
+                "weightKg": 65,
+                "reps": 9,
+                "completedAt": "2026-12-23T18:24:00Z"
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 65,
+                "reps": 10
+              },
+              {
+                "weightKg": 65,
+                "reps": 9
+              },
+              {
+                "weightKg": 65,
+                "reps": 8
+              },
+              {
+                "weightKg": 65,
+                "reps": 8
+              }
+            ]
+          },
+          {
+            "name": "Press inclinado con mancuernas",
+            "muscles": [
+              {
+                "muscle": "Pecho",
+                "share": 1
+              },
+              {
+                "muscle": "Tríceps",
+                "share": 0.5
+              },
+              {
+                "muscle": "Hombros",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": 90,
+            "previousBestE1rmKg": 36,
+            "sets": [
+              {
+                "weightKg": 26,
+                "reps": 10,
+                "completedAt": "2026-12-23T18:27:30Z"
+              },
+              {
+                "weightKg": 26,
+                "reps": 10,
+                "completedAt": "2026-12-23T18:30:32Z"
+              },
+              {
+                "weightKg": 26,
+                "reps": 9,
+                "completedAt": "2026-12-23T18:33:34Z"
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 26,
+                "reps": 10
+              },
+              {
+                "weightKg": 26,
+                "reps": 10
+              },
+              {
+                "weightKg": 26,
+                "reps": 9
+              }
+            ]
+          },
+          {
+            "name": "Jalón al pecho",
+            "muscles": [
+              {
+                "muscle": "Espalda",
+                "share": 1
+              },
+              {
+                "muscle": "Bíceps",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": 90,
+            "previousBestE1rmKg": 86,
+            "sets": [
+              {
+                "weightKg": 60,
+                "reps": 12,
+                "completedAt": "2026-12-23T18:36:40Z"
+              },
+              {
+                "weightKg": 60,
+                "reps": 11,
+                "completedAt": "2026-12-23T18:39:48Z"
+              },
+              {
+                "weightKg": 60,
+                "reps": 10,
+                "completedAt": "2026-12-23T18:42:56Z"
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 57.5,
+                "reps": 12
+              },
+              {
+                "weightKg": 57.5,
+                "reps": 12
+              },
+              {
+                "weightKg": 57.5,
+                "reps": 11
+              }
+            ]
+          },
+          {
+            "name": "Elevaciones laterales",
+            "muscles": [
+              {
+                "muscle": "Hombros",
+                "share": 1
+              }
+            ],
+            "restSeconds": 60,
+            "previousBestE1rmKg": 15,
+            "sets": [
+              {
+                "weightKg": 10,
+                "reps": 15,
+                "completedAt": "2026-12-23T18:46:40Z"
+              },
+              {
+                "weightKg": 10,
+                "reps": 14,
+                "completedAt": "2026-12-23T18:49:10Z"
+              },
+              {
+                "weightKg": 10,
+                "reps": 12,
+                "completedAt": "2026-12-23T18:51:40Z"
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 10,
+                "reps": 15
+              },
+              {
+                "weightKg": 10,
+                "reps": 15
+              },
+              {
+                "weightKg": 10,
+                "reps": 14
+              }
+            ]
+          },
+          {
+            "name": "Extensión de tríceps en polea",
+            "muscles": [
+              {
+                "muscle": "Tríceps",
+                "share": 1
+              }
+            ],
+            "restSeconds": 60,
+            "previousBestE1rmKg": 35,
+            "sets": [
+              {
+                "weightKg": 25,
+                "reps": 12,
+                "completedAt": "2026-12-23T18:55:00Z"
+              },
+              {
+                "weightKg": 25,
+                "reps": 12,
+                "completedAt": "2026-12-23T18:57:30Z"
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 25,
+                "reps": 12
+              },
+              {
+                "weightKg": 25,
+                "reps": 11
+              },
+              {
+                "weightKg": 25,
+                "reps": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "muscleSets": [
+          {
+            "muscle": "Espalda",
+            "direct": 7.0,
+            "indirect": 0.0,
+            "total": 7.0
+          },
+          {
+            "muscle": "Pecho",
+            "direct": 7.0,
+            "indirect": 0.0,
+            "total": 7.0
+          },
+          {
+            "muscle": "Hombros",
+            "direct": 3.0,
+            "indirect": 3.5,
+            "total": 6.5
+          },
+          {
+            "muscle": "Tríceps",
+            "direct": 2.0,
+            "indirect": 3.5,
+            "total": 5.5
+          },
+          {
+            "muscle": "Bíceps",
+            "direct": 0.0,
+            "indirect": 3.5,
+            "total": 3.5
+          }
+        ],
+        "muscleVolume": [
+          {
+            "muscle": "Espalda",
+            "volumeKg": 4450.0
+          },
+          {
+            "muscle": "Pecho",
+            "volumeKg": 3079.0
+          },
+          {
+            "muscle": "Tríceps",
+            "volumeKg": 600.0
+          },
+          {
+            "muscle": "Hombros",
+            "volumeKg": 410.0
+          }
+        ],
+        "volumeKg": 8539.0,
+        "comparableVolume": {
+          "currentKg": 8539.0,
+          "previousKg": 8231.5,
+          "changePct": 4
+        },
+        "progress": [
+          {
+            "kind": "RECORD",
+            "weightKg": 75.0,
+            "reps": 8,
+            "previousWeightKg": 72.5,
+            "previousReps": 8,
+            "deltaKg": 2.5,
+            "deltaReps": 0
+          },
+          {
+            "kind": "REPS",
+            "weightKg": 65.0,
+            "reps": 10,
+            "previousWeightKg": 65.0,
+            "previousReps": 10,
+            "deltaKg": 0.0,
+            "deltaReps": 3
+          },
+          {
+            "kind": "SAME",
+            "weightKg": 26.0,
+            "reps": 10,
+            "previousWeightKg": 26.0,
+            "previousReps": 10,
+            "deltaKg": 0.0,
+            "deltaReps": 0
+          },
+          {
+            "kind": "WEIGHT",
+            "weightKg": 60.0,
+            "reps": 12,
+            "previousWeightKg": 57.5,
+            "previousReps": 12,
+            "deltaKg": 2.5,
+            "deltaReps": 0
+          },
+          {
+            "kind": "LESS",
+            "weightKg": 10.0,
+            "reps": 15,
+            "previousWeightKg": 10.0,
+            "previousReps": 15,
+            "deltaKg": 0.0,
+            "deltaReps": -3
+          },
+          {
+            "kind": "SAME",
+            "weightKg": 25.0,
+            "reps": 12,
+            "previousWeightKg": 25.0,
+            "previousReps": 12,
+            "deltaKg": 0.0,
+            "deltaReps": 1
+          }
+        ],
+        "improved": 3,
+        "compared": 6,
+        "plan": {
+          "doneSets": 19,
+          "plannedSets": 20,
+          "percent": 95
+        },
+        "medianRestSeconds": 142,
+        "plannedRestSeconds": 90
+      }
+    },
+    {
+      "name": "Primera vez y sin nada con qué comparar",
+      "input": {
+        "plannedSets": null,
+        "exercises": [
+          {
+            "name": "Prensa",
+            "muscles": [
+              {
+                "muscle": "Cuádriceps",
+                "share": 1
+              },
+              {
+                "muscle": "Glúteos",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": null,
+            "previousBestE1rmKg": null,
+            "sets": [
+              {
+                "weightKg": 100,
+                "reps": 12,
+                "completedAt": null
+              },
+              {
+                "weightKg": 120,
+                "reps": 10,
+                "completedAt": null
+              }
+            ],
+            "lastSets": null
+          }
+        ]
+      },
+      "expected": {
+        "muscleSets": [
+          {
+            "muscle": "Cuádriceps",
+            "direct": 2.0,
+            "indirect": 0.0,
+            "total": 2.0
+          },
+          {
+            "muscle": "Glúteos",
+            "direct": 0.0,
+            "indirect": 1.0,
+            "total": 1.0
+          }
+        ],
+        "muscleVolume": [
+          {
+            "muscle": "Cuádriceps",
+            "volumeKg": 2400.0
+          }
+        ],
+        "volumeKg": 2400.0,
+        "comparableVolume": null,
+        "progress": [
+          {
+            "kind": "FIRST_TIME",
+            "weightKg": 120.0,
+            "reps": 10,
+            "previousWeightKg": null,
+            "previousReps": null,
+            "deltaKg": 0.0,
+            "deltaReps": 0
+          }
+        ],
+        "improved": 0,
+        "compared": 0,
+        "plan": {
+          "doneSets": 2,
+          "plannedSets": null,
+          "percent": null
+        },
+        "medianRestSeconds": null,
+        "plannedRestSeconds": null
+      }
+    },
+    {
+      "name": "Peso corporal: cuenta series y repeticiones, no kilos",
+      "input": {
+        "plannedSets": 3,
+        "exercises": [
+          {
+            "name": "Flexiones clásicas",
+            "muscles": [
+              {
+                "muscle": "Pecho",
+                "share": 1
+              },
+              {
+                "muscle": "Tríceps",
+                "share": 0.5
+              },
+              {
+                "muscle": "Hombros",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": null,
+            "previousBestE1rmKg": null,
+            "sets": [
+              {
+                "weightKg": null,
+                "reps": 15,
+                "completedAt": null
+              },
+              {
+                "weightKg": null,
+                "reps": 14,
+                "completedAt": null
+              },
+              {
+                "weightKg": null,
+                "reps": 12,
+                "completedAt": null
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": null,
+                "reps": 12
+              },
+              {
+                "weightKg": null,
+                "reps": 12
+              },
+              {
+                "weightKg": null,
+                "reps": 12
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "muscleSets": [
+          {
+            "muscle": "Pecho",
+            "direct": 3.0,
+            "indirect": 0.0,
+            "total": 3.0
+          },
+          {
+            "muscle": "Hombros",
+            "direct": 0.0,
+            "indirect": 1.5,
+            "total": 1.5
+          },
+          {
+            "muscle": "Tríceps",
+            "direct": 0.0,
+            "indirect": 1.5,
+            "total": 1.5
+          }
+        ],
+        "muscleVolume": [],
+        "volumeKg": 0.0,
+        "comparableVolume": null,
+        "progress": [
+          {
+            "kind": "REPS",
+            "weightKg": 0.0,
+            "reps": 15,
+            "previousWeightKg": 0.0,
+            "previousReps": 12,
+            "deltaKg": 0.0,
+            "deltaReps": 5
+          }
+        ],
+        "improved": 1,
+        "compared": 1,
+        "plan": {
+          "doneSets": 3,
+          "plannedSets": 3,
+          "percent": 100
+        },
+        "medianRestSeconds": null,
+        "plannedRestSeconds": null
+      }
+    },
+    {
+      "name": "Reglas de cada mensaje",
+      "input": {
+        "plannedSets": 20,
+        "exercises": [
+          {
+            "name": "Más de 10 reps no es récord",
+            "muscles": [
+              {
+                "muscle": "Espalda",
+                "share": 1
+              },
+              {
+                "muscle": "Bíceps",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": null,
+            "previousBestE1rmKg": 80,
+            "sets": [
+              {
+                "weightKg": 60,
+                "reps": 15,
+                "completedAt": null
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 60,
+                "reps": 15
+              }
+            ]
+          },
+          {
+            "name": "Récord con una serie más pesada que la última vez",
+            "muscles": [
+              {
+                "muscle": "Pecho",
+                "share": 1
+              },
+              {
+                "muscle": "Tríceps",
+                "share": 0.5
+              },
+              {
+                "muscle": "Hombros",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": null,
+            "previousBestE1rmKg": 93,
+            "sets": [
+              {
+                "weightKg": 80,
+                "reps": 5,
+                "completedAt": null
+              },
+              {
+                "weightKg": 70,
+                "reps": 10,
+                "completedAt": null
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 77.5,
+                "reps": 8
+              }
+            ]
+          },
+          {
+            "name": "Más peso con menos repeticiones",
+            "muscles": [
+              {
+                "muscle": "Pecho",
+                "share": 1
+              },
+              {
+                "muscle": "Tríceps",
+                "share": 0.5
+              },
+              {
+                "muscle": "Hombros",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": null,
+            "previousBestE1rmKg": 100,
+            "sets": [
+              {
+                "weightKg": 80,
+                "reps": 5,
+                "completedAt": null
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 75,
+                "reps": 8
+              }
+            ]
+          },
+          {
+            "name": "Menos peso con más repeticiones",
+            "muscles": [
+              {
+                "muscle": "Pecho",
+                "share": 1
+              },
+              {
+                "muscle": "Tríceps",
+                "share": 0.5
+              },
+              {
+                "muscle": "Hombros",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": null,
+            "previousBestE1rmKg": 100,
+            "sets": [
+              {
+                "weightKg": 60,
+                "reps": 12,
+                "completedAt": null
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 70,
+                "reps": 6
+              }
+            ]
+          },
+          {
+            "name": "Menos peso y las mismas repeticiones",
+            "muscles": [
+              {
+                "muscle": "Pecho",
+                "share": 1
+              },
+              {
+                "muscle": "Tríceps",
+                "share": 0.5
+              },
+              {
+                "muscle": "Hombros",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": null,
+            "previousBestE1rmKg": 100,
+            "sets": [
+              {
+                "weightKg": 60,
+                "reps": 8,
+                "completedAt": null
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 70,
+                "reps": 8
+              }
+            ]
+          },
+          {
+            "name": "Una repetición más no alcanza",
+            "muscles": [
+              {
+                "muscle": "Pecho",
+                "share": 1
+              },
+              {
+                "muscle": "Tríceps",
+                "share": 0.5
+              },
+              {
+                "muscle": "Hombros",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": null,
+            "previousBestE1rmKg": 100,
+            "sets": [
+              {
+                "weightKg": 70,
+                "reps": 8,
+                "completedAt": null
+              },
+              {
+                "weightKg": 70,
+                "reps": 8,
+                "completedAt": null
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 70,
+                "reps": 8
+              },
+              {
+                "weightKg": 70,
+                "reps": 7
+              }
+            ]
+          },
+          {
+            "name": "Compara la misma cantidad de series",
+            "muscles": [
+              {
+                "muscle": "Pecho",
+                "share": 1
+              },
+              {
+                "muscle": "Tríceps",
+                "share": 0.5
+              },
+              {
+                "muscle": "Hombros",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": null,
+            "previousBestE1rmKg": 100,
+            "sets": [
+              {
+                "weightKg": 70,
+                "reps": 8,
+                "completedAt": null
+              },
+              {
+                "weightKg": 70,
+                "reps": 8,
+                "completedAt": null
+              },
+              {
+                "weightKg": 70,
+                "reps": 8,
+                "completedAt": null
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 70,
+                "reps": 8
+              }
+            ]
+          },
+          {
+            "name": "Récord con una sola repetición",
+            "muscles": [
+              {
+                "muscle": "Pecho",
+                "share": 1
+              },
+              {
+                "muscle": "Tríceps",
+                "share": 0.5
+              },
+              {
+                "muscle": "Hombros",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": null,
+            "previousBestE1rmKg": 95,
+            "sets": [
+              {
+                "weightKg": 100,
+                "reps": 1,
+                "completedAt": null
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 90,
+                "reps": 1
+              }
+            ]
+          },
+          {
+            "name": "Exactamente la mejor marca no es récord",
+            "muscles": [
+              {
+                "muscle": "Pecho",
+                "share": 1
+              },
+              {
+                "muscle": "Tríceps",
+                "share": 0.5
+              },
+              {
+                "muscle": "Hombros",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": null,
+            "previousBestE1rmKg": 90,
+            "sets": [
+              {
+                "weightKg": 90,
+                "reps": 1,
+                "completedAt": null
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 90,
+                "reps": 1
+              }
+            ]
+          },
+          {
+            "name": "Series sin repeticiones no se comparan",
+            "muscles": [
+              {
+                "muscle": "Pecho",
+                "share": 1
+              },
+              {
+                "muscle": "Tríceps",
+                "share": 0.5
+              },
+              {
+                "muscle": "Hombros",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": null,
+            "previousBestE1rmKg": 100,
+            "sets": [
+              {
+                "weightKg": 70,
+                "reps": null,
+                "completedAt": null
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 70,
+                "reps": 8
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "muscleSets": [
+          {
+            "muscle": "Pecho",
+            "direct": 13.0,
+            "indirect": 0.0,
+            "total": 13.0
+          },
+          {
+            "muscle": "Hombros",
+            "direct": 0.0,
+            "indirect": 6.5,
+            "total": 6.5
+          },
+          {
+            "muscle": "Tríceps",
+            "direct": 0.0,
+            "indirect": 6.5,
+            "total": 6.5
+          },
+          {
+            "muscle": "Espalda",
+            "direct": 1.0,
+            "indirect": 0.0,
+            "total": 1.0
+          },
+          {
+            "muscle": "Bíceps",
+            "direct": 0.0,
+            "indirect": 0.5,
+            "total": 0.5
+          }
+        ],
+        "muscleVolume": [
+          {
+            "muscle": "Pecho",
+            "volumeKg": 5690.0
+          },
+          {
+            "muscle": "Espalda",
+            "volumeKg": 900.0
+          }
+        ],
+        "volumeKg": 6590.0,
+        "comparableVolume": {
+          "currentKg": 4770.0,
+          "previousKg": 4890.0,
+          "changePct": -2
+        },
+        "progress": [
+          {
+            "kind": "SAME",
+            "weightKg": 60.0,
+            "reps": 15,
+            "previousWeightKg": 60.0,
+            "previousReps": 15,
+            "deltaKg": 0.0,
+            "deltaReps": 0
+          },
+          {
+            "kind": "RECORD",
+            "weightKg": 80.0,
+            "reps": 5,
+            "previousWeightKg": 77.5,
+            "previousReps": 8,
+            "deltaKg": 2.5,
+            "deltaReps": 0
+          },
+          {
+            "kind": "SAME",
+            "weightKg": 80.0,
+            "reps": 5,
+            "previousWeightKg": 75.0,
+            "previousReps": 8,
+            "deltaKg": 5.0,
+            "deltaReps": 0
+          },
+          {
+            "kind": "SAME",
+            "weightKg": 60.0,
+            "reps": 12,
+            "previousWeightKg": 70.0,
+            "previousReps": 6,
+            "deltaKg": -10.0,
+            "deltaReps": 0
+          },
+          {
+            "kind": "LESS",
+            "weightKg": 60.0,
+            "reps": 8,
+            "previousWeightKg": 70.0,
+            "previousReps": 8,
+            "deltaKg": -10.0,
+            "deltaReps": 0
+          },
+          {
+            "kind": "SAME",
+            "weightKg": 70.0,
+            "reps": 8,
+            "previousWeightKg": 70.0,
+            "previousReps": 8,
+            "deltaKg": 0.0,
+            "deltaReps": 1
+          },
+          {
+            "kind": "SAME",
+            "weightKg": 70.0,
+            "reps": 8,
+            "previousWeightKg": 70.0,
+            "previousReps": 8,
+            "deltaKg": 0.0,
+            "deltaReps": 0
+          },
+          {
+            "kind": "RECORD",
+            "weightKg": 100.0,
+            "reps": 1,
+            "previousWeightKg": 90.0,
+            "previousReps": 1,
+            "deltaKg": 10.0,
+            "deltaReps": 0
+          },
+          {
+            "kind": "SAME",
+            "weightKg": 90.0,
+            "reps": 1,
+            "previousWeightKg": 90.0,
+            "previousReps": 1,
+            "deltaKg": 0.0,
+            "deltaReps": 0
+          },
+          null
+        ],
+        "improved": 2,
+        "compared": 9,
+        "plan": {
+          "doneSets": 14,
+          "plannedSets": 20,
+          "percent": 70
+        },
+        "medianRestSeconds": null,
+        "plannedRestSeconds": null
+      }
+    },
+    {
+      "name": "Más series que la última vez: el volumen compara las mismas",
+      "input": {
+        "plannedSets": 4,
+        "exercises": [
+          {
+            "name": "Sentadilla",
+            "muscles": [
+              {
+                "muscle": "Cuádriceps",
+                "share": 1
+              },
+              {
+                "muscle": "Glúteos",
+                "share": 0.5
+              }
+            ],
+            "restSeconds": null,
+            "previousBestE1rmKg": 130,
+            "sets": [
+              {
+                "weightKg": 100,
+                "reps": 5,
+                "completedAt": null
+              },
+              {
+                "weightKg": 100,
+                "reps": 5,
+                "completedAt": null
+              },
+              {
+                "weightKg": 100,
+                "reps": 5,
+                "completedAt": null
+              },
+              {
+                "weightKg": 100,
+                "reps": 5,
+                "completedAt": null
+              }
+            ],
+            "lastSets": [
+              {
+                "weightKg": 95,
+                "reps": 5
+              },
+              {
+                "weightKg": 95,
+                "reps": 5
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "muscleSets": [
+          {
+            "muscle": "Cuádriceps",
+            "direct": 4.0,
+            "indirect": 0.0,
+            "total": 4.0
+          },
+          {
+            "muscle": "Glúteos",
+            "direct": 0.0,
+            "indirect": 2.0,
+            "total": 2.0
+          }
+        ],
+        "muscleVolume": [
+          {
+            "muscle": "Cuádriceps",
+            "volumeKg": 2000.0
+          }
+        ],
+        "volumeKg": 2000.0,
+        "comparableVolume": {
+          "currentKg": 1000.0,
+          "previousKg": 950.0,
+          "changePct": 5
+        },
+        "progress": [
+          {
+            "kind": "WEIGHT",
+            "weightKg": 100.0,
+            "reps": 5,
+            "previousWeightKg": 95.0,
+            "previousReps": 5,
+            "deltaKg": 5.0,
+            "deltaReps": 0
+          }
+        ],
+        "improved": 1,
+        "compared": 1,
+        "plan": {
+          "doneSets": 4,
+          "plannedSets": 4,
+          "percent": 100
+        },
+        "medianRestSeconds": null,
+        "plannedRestSeconds": null
+      }
+    },
+    {
+      "name": "Descanso: una pausa larga no cambia la mediana y se ordena por hora",
+      "input": {
+        "plannedSets": 5,
+        "exercises": [
+          {
+            "name": "Curl con barra",
+            "muscles": [
+              {
+                "muscle": "Bíceps",
+                "share": 1
+              }
+            ],
+            "restSeconds": 90,
+            "previousBestE1rmKg": null,
+            "sets": [
+              {
+                "weightKg": 25,
+                "reps": 10,
+                "completedAt": "2026-12-23T18:08:20Z"
+              },
+              {
+                "weightKg": 25,
+                "reps": 10,
+                "completedAt": "2026-12-23T18:01:40Z"
+              },
+              {
+                "weightKg": 25,
+                "reps": 10,
+                "completedAt": "2026-12-23T18:05:00Z"
+              },
+              {
+                "weightKg": 25,
+                "reps": 10,
+                "completedAt": "2026-12-23T18:38:20Z"
+              },
+              {
+                "weightKg": 25,
+                "reps": 10,
+                "completedAt": "2026-12-23T18:41:05Z"
+              }
+            ],
+            "lastSets": null
+          }
+        ]
+      },
+      "expected": {
+        "muscleSets": [
+          {
+            "muscle": "Bíceps",
+            "direct": 5.0,
+            "indirect": 0.0,
+            "total": 5.0
+          }
+        ],
+        "muscleVolume": [
+          {
+            "muscle": "Bíceps",
+            "volumeKg": 1250.0
+          }
+        ],
+        "volumeKg": 1250.0,
+        "comparableVolume": null,
+        "progress": [
+          {
+            "kind": "FIRST_TIME",
+            "weightKg": 25.0,
+            "reps": 10,
+            "previousWeightKg": null,
+            "previousReps": null,
+            "deltaKg": 0.0,
+            "deltaReps": 0
+          }
+        ],
+        "improved": 0,
+        "compared": 0,
+        "plan": {
+          "doneSets": 5,
+          "plannedSets": 5,
+          "percent": 100
+        },
+        "medianRestSeconds": 160,
+        "plannedRestSeconds": 90
+      }
+    },
+    {
+      "name": "Menos de tres descansos: no se informa",
+      "input": {
+        "plannedSets": 3,
+        "exercises": [
+          {
+            "name": "Curl con barra",
+            "muscles": [
+              {
+                "muscle": "Bíceps",
+                "share": 1
+              }
+            ],
+            "restSeconds": 90,
+            "previousBestE1rmKg": null,
+            "sets": [
+              {
+                "weightKg": 25,
+                "reps": 10,
+                "completedAt": "2026-12-23T18:01:40Z"
+              },
+              {
+                "weightKg": 25,
+                "reps": 10,
+                "completedAt": "2026-12-23T18:04:10Z"
+              },
+              {
+                "weightKg": 25,
+                "reps": 10,
+                "completedAt": "2026-12-23T18:06:40Z"
+              }
+            ],
+            "lastSets": null
+          }
+        ]
+      },
+      "expected": {
+        "muscleSets": [
+          {
+            "muscle": "Bíceps",
+            "direct": 3.0,
+            "indirect": 0.0,
+            "total": 3.0
+          }
+        ],
+        "muscleVolume": [
+          {
+            "muscle": "Bíceps",
+            "volumeKg": 750.0
+          }
+        ],
+        "volumeKg": 750.0,
+        "comparableVolume": null,
+        "progress": [
+          {
+            "kind": "FIRST_TIME",
+            "weightKg": 25.0,
+            "reps": 10,
+            "previousWeightKg": null,
+            "previousReps": null,
+            "deltaKg": 0.0,
+            "deltaReps": 0
+          }
+        ],
+        "improved": 0,
+        "compared": 0,
+        "plan": {
+          "doneSets": 3,
+          "plannedSets": 3,
+          "percent": 100
+        },
+        "medianRestSeconds": null,
+        "plannedRestSeconds": null
+      }
+    },
+    {
+      "name": "Sin series",
+      "input": {
+        "plannedSets": 10,
+        "exercises": []
+      },
+      "expected": {
+        "muscleSets": [],
+        "muscleVolume": [],
+        "volumeKg": 0.0,
+        "comparableVolume": null,
+        "progress": [],
+        "improved": 0,
+        "compared": 0,
+        "plan": {
+          "doneSets": 0,
+          "plannedSets": 10,
+          "percent": 0
+        },
+        "medianRestSeconds": null,
+        "plannedRestSeconds": null
+      }
+    }
+  ]
+}

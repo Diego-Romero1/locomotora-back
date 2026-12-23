@@ -39,3 +39,7 @@ build/
 .env
 .env.*
 !.env.example
+
+### Respaldos de la base en el VPS ###
+deploy/respaldos/
+deploy/.migracion-final

@@ -1,5 +1,7 @@
 # Despliegue gratis: Render + Neon
 
+> Para pasar todo a un servidor propio, ver [MIGRACION_VPS.md](MIGRACION_VPS.md).
+
 Para uso personal. La app móvil se distribuye como APK, así que solo se despliega el backend.
 
 | Pieza | Servicio | Plan gratis |

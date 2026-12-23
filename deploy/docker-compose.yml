@@ -1,0 +1,75 @@
+# Produccion en un VPS: Caddy (HTTPS) + backend + PostgreSQL. Guia: docs/MIGRACION_VPS.md
+# Se ejecuta desde esta carpeta, con un .env creado a partir de .env.example.
+# Solo Caddy publica puertos: Docker se salta ufw, asi que no agregues "ports" al backend ni a postgres.
+name: locomotora-prod
+
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:?falta DOMINIO en deploy/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *logs
+
+  backend:
+    build:
+      context: ..
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 1536m
+    environment:
+      # Reemplaza los limites pensados para Render gratis (512 MB y 0,1 CPU).
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=60 -XX:+UseSerialGC}
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/locomotora
+      SPRING_DATASOURCE_USERNAME: locomotora
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en deploy/.env}
+      LOCOMOTORA_JWT_SECRET: ${LOCOMOTORA_JWT_SECRET:?falta LOCOMOTORA_JWT_SECRET en deploy/.env}
+      LOCOMOTORA_JWT_EXPIRATION_MINUTES: ${LOCOMOTORA_JWT_EXPIRATION_MINUTES:-1440}
+      LOCOMOTORA_GOOGLE_CLIENT_IDS: ${LOCOMOTORA_GOOGLE_CLIENT_IDS:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      LOCOMOTORA_AI_DAILY_TOKEN_BUDGET: ${LOCOMOTORA_AI_DAILY_TOKEN_BUDGET:-150000}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
+      # Apagados hasta la migracion final: durante el ensayo Render sigue activo con los mismos usuarios y los
+      # avisos llegarian dos veces. migrar-desde-neon.sh --final los enciende en el .env.
+      LOCOMOTORA_REMINDERS_ENABLED: ${LOCOMOTORA_REMINDERS_ENABLED:-false}
+      LOCOMOTORA_YOUTUBE_FILL_ENABLED: ${LOCOMOTORA_YOUTUBE_FILL_ENABLED:-false}
+    logging: *logs
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: locomotora
+      POSTGRES_USER: locomotora
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en deploy/.env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U locomotora -d locomotora"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    logging: *logs
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
