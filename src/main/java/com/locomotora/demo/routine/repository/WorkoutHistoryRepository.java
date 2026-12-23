@@ -1,5 +1,8 @@
 package com.locomotora.demo.routine.repository;
 
+import com.locomotora.demo.progress.insights.TrainingInsights;
+import com.locomotora.demo.progress.insights.TrainingInsights.MuscleShare;
+import com.locomotora.demo.progress.insights.TrainingInsights.SetInput;
 import com.locomotora.demo.routine.dto.HistoryDtos.ExercisePoint;
 import com.locomotora.demo.routine.dto.HistoryDtos.MuscleEffort;
 import com.locomotora.demo.routine.dto.HistoryDtos.PeriodTotals;
@@ -12,6 +15,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -107,7 +111,7 @@ public class WorkoutHistoryRepository {
                                        max(%1$s) AS best
                                 FROM workout_exercise_logs wel
                                 JOIN workout_sessions ws ON ws.id = wel.workout_session_id
-                                WHERE ws.id = ANY (?) AND %2$s
+                                WHERE ws.id = ANY (?) AND %2$s AND wel.reps <= %3$d
                                 GROUP BY wel.workout_session_id, wel.exercise_id, ws.completed_at
                             ) b
                             JOIN LATERAL (
@@ -119,7 +123,7 @@ public class WorkoutHistoryRepository {
                             ) p ON true
                             WHERE p.prior IS NOT NULL AND b.best > p.prior + 0.05
                             GROUP BY b.session_id
-                            """.formatted(E1RM, MEASURABLE));
+                            """.formatted(E1RM, MEASURABLE, TrainingInsights.MAX_RECORD_REPS));
                     statement.setArray(1, connection.createArrayOf("uuid", sessionIds.toArray()));
                     statement.setObject(2, userId);
                     return statement;
@@ -147,7 +151,8 @@ public class WorkoutHistoryRepository {
             Integer targetRepsMax,
             BigDecimal targetWeightKg,
             Integer restSeconds,
-            BigDecimal energyKcal
+            BigDecimal energyKcal,
+            Instant completedAt
     ) {
     }
 
@@ -157,13 +162,15 @@ public class WorkoutHistoryRepository {
                 SELECT wel.id, wel.exercise_id, e.name, e.primary_muscle_group, wel.routine_exercise_id,
                        wel.exercise_position, wel.set_number, wel.reps, wel.weight_kg, wel.completed, wel.notes,
                        wel.target_reps_min, wel.target_reps_max, wel.target_weight_kg, wel.rest_seconds,
-                       wel.energy_kcal
+                       wel.energy_kcal, wel.completed_at
                 FROM workout_exercise_logs wel
                 JOIN exercises e ON e.id = wel.exercise_id
                 WHERE wel.workout_session_id = ?
                 ORDER BY COALESCE(wel.exercise_position, 0), wel.created_at, wel.set_number
                 """,
-                (rs, rowNum) -> new LogRow(
+                (rs, rowNum) -> {
+                    Timestamp completedAt = rs.getTimestamp("completed_at");
+                    return new LogRow(
                         rs.getObject("id", UUID.class),
                         rs.getObject("exercise_id", UUID.class),
                         rs.getString("name"),
@@ -179,10 +186,69 @@ public class WorkoutHistoryRepository {
                         (Integer) rs.getObject("target_reps_max"),
                         rs.getBigDecimal("target_weight_kg"),
                         (Integer) rs.getObject("rest_seconds"),
-                        rs.getBigDecimal("energy_kcal")
-                ),
+                        rs.getBigDecimal("energy_kcal"),
+                        completedAt == null ? null : completedAt.toInstant()
+                    );
+                },
                 sessionId
         );
+    }
+
+    /** Musculos que suma cada ejercicio (vista exercise_volume_muscles), el principal primero. */
+    public Map<UUID, List<MuscleShare>> findMuscleShares(Collection<UUID> exerciseIds) {
+        Map<UUID, List<MuscleShare>> result = new HashMap<>();
+        if (exerciseIds.isEmpty()) {
+            return result;
+        }
+        jdbcTemplate.query(
+                connection -> {
+                    var statement = connection.prepareStatement(
+                            """
+                            SELECT exercise_id, muscle, share FROM exercise_volume_muscles
+                            WHERE exercise_id = ANY (?) ORDER BY exercise_id, share DESC, muscle
+                            """);
+                    statement.setArray(1, connection.createArrayOf("uuid", exerciseIds.toArray()));
+                    return statement;
+                },
+                rs -> {
+                    result.computeIfAbsent(rs.getObject("exercise_id", UUID.class), key -> new ArrayList<>())
+                            .add(new MuscleShare(rs.getString("muscle"), rs.getDouble("share")));
+                }
+        );
+        return result;
+    }
+
+    /** Series de la vez anterior de cada ejercicio de la sesion: la ultima sesion previa en la que aparece. */
+    public Map<UUID, List<SetInput>> findPreviousSets(UUID userId, UUID sessionId) {
+        Map<UUID, List<SetInput>> result = new HashMap<>();
+        jdbcTemplate.query(
+                """
+                WITH previous AS (
+                    SELECT DISTINCT ON (wel.exercise_id) wel.exercise_id, ps.id AS session_id
+                    FROM workout_exercise_logs wel
+                    JOIN workout_sessions ps ON ps.id = wel.workout_session_id
+                    WHERE ps.user_id = ? AND ps.status = 'COMPLETED' AND wel.completed
+                      AND ps.completed_at < (SELECT completed_at FROM workout_sessions WHERE id = ?)
+                      AND wel.exercise_id IN (SELECT exercise_id FROM workout_exercise_logs WHERE workout_session_id = ?)
+                    ORDER BY wel.exercise_id, ps.completed_at DESC
+                )
+                SELECT p.exercise_id, wel.reps, wel.weight_kg
+                FROM previous p
+                JOIN workout_exercise_logs wel
+                  ON wel.workout_session_id = p.session_id AND wel.exercise_id = p.exercise_id AND wel.completed
+                ORDER BY p.exercise_id, wel.exercise_position NULLS FIRST, wel.set_number
+                """,
+                rs -> {
+                    BigDecimal weight = rs.getBigDecimal("weight_kg");
+                    result.computeIfAbsent(rs.getObject("exercise_id", UUID.class), key -> new ArrayList<>())
+                            .add(new SetInput(weight == null ? null : weight.doubleValue(),
+                                    (Integer) rs.getObject("reps"), null));
+                },
+                userId,
+                sessionId,
+                sessionId
+        );
+        return result;
     }
 
     /** Mejor fuerza estimada de cada ejercicio en las sesiones anteriores a esta. */

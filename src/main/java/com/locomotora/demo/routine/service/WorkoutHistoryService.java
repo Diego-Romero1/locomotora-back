@@ -3,6 +3,12 @@ package com.locomotora.demo.routine.service;
 import com.locomotora.demo.common.ApiException;
 import com.locomotora.demo.common.CurrentUser;
 import com.locomotora.demo.progress.energy.WorkoutEnergyService;
+import com.locomotora.demo.progress.insights.TrainingInsights;
+import com.locomotora.demo.progress.insights.TrainingInsights.ExerciseInput;
+import com.locomotora.demo.progress.insights.TrainingInsights.MuscleShare;
+import com.locomotora.demo.progress.insights.TrainingInsights.SessionInput;
+import com.locomotora.demo.progress.insights.TrainingInsights.SessionInsights;
+import com.locomotora.demo.progress.insights.TrainingInsights.SetInput;
 import com.locomotora.demo.routine.dto.HistoryDtos.ExerciseHistory;
 import com.locomotora.demo.routine.dto.HistoryDtos.MuscleEffort;
 import com.locomotora.demo.routine.dto.HistoryDtos.PeriodBucket;
@@ -29,6 +35,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -333,12 +340,40 @@ public class WorkoutHistoryService {
                     exerciseEnergy
             ));
         }
-        return new SessionDetail(withRecords(row.item(), recordCount), row.notes(), exercises, row.energy());
+        return new SessionDetail(withRecords(row.item(), recordCount), row.notes(), exercises, row.energy(),
+                insights(userId, row, groups.values(), priorBest));
+    }
+
+    /** Lo mismo que ve el usuario al terminar de entrenar, comparado con la vez anterior a esta sesion. */
+    private SessionInsights insights(
+            UUID userId, SessionRow row, Collection<List<LogRow>> groups, Map<UUID, BigDecimal> priorBest) {
+        Map<UUID, List<MuscleShare>> muscles = repository.findMuscleShares(
+                groups.stream().map(group -> group.get(0).exerciseId()).collect(Collectors.toSet()));
+        Map<UUID, List<SetInput>> previous =
+                repository.findPreviousSets(userId, UUID.fromString(row.item().id()));
+        return TrainingInsights.analyze(new SessionInput(row.item().plannedSets(), groups.stream()
+                .map(group -> {
+                    LogRow first = group.get(0);
+                    BigDecimal best = priorBest.get(first.exerciseId());
+                    return new ExerciseInput(
+                            muscles.getOrDefault(first.exerciseId(), List.of()),
+                            first.restSeconds(),
+                            best == null ? null : best.doubleValue(),
+                            group.stream()
+                                    .filter(LogRow::completed)
+                                    .map(log -> new SetInput(
+                                            log.weightKg() == null ? null : log.weightKg().doubleValue(),
+                                            log.reps(), log.completedAt()))
+                                    .toList(),
+                            previous.get(first.exerciseId()));
+                })
+                .toList()));
     }
 
     /**
      * La serie de mayor fuerza estimada del ejercicio, si supera la mejor de las sesiones anteriores.
-     * Sin historial previo no hay record.
+     * Sin historial previo no hay record, y las series de mas de 10 repeticiones no cuentan: ahi la formula falla
+     * demasiado.
      */
     static UUID recordSet(List<LogRow> group, BigDecimal priorBest) {
         if (priorBest == null) {
@@ -347,7 +382,9 @@ public class WorkoutHistoryService {
         LogRow best = null;
         BigDecimal bestValue = null;
         for (LogRow log : group) {
-            BigDecimal value = estimatedOneRepMax(log);
+            BigDecimal value = log.reps() != null && log.reps() > TrainingInsights.MAX_RECORD_REPS
+                    ? null
+                    : estimatedOneRepMax(log);
             if (value != null && (bestValue == null || value.compareTo(bestValue) > 0)) {
                 best = log;
                 bestValue = value;

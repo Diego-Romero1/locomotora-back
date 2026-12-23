@@ -1,6 +1,7 @@
 package com.locomotora.demo.routine.repository;
 
 import com.locomotora.demo.progress.energy.EnergyEstimator;
+import com.locomotora.demo.progress.insights.TrainingInsights;
 
 import com.locomotora.demo.routine.dto.LastPerformanceResponse;
 import com.locomotora.demo.routine.dto.LastPerformanceResponse.BestSet;
@@ -274,7 +275,7 @@ public class TrainingStatsRepository {
 
     /**
      * La serie mas reciente que supero la mejor fuerza estimada previa de su ejercicio (la primera vez que se
-     * hace un ejercicio no cuenta como record). Misma formula que el historial.
+     * hace un ejercicio no cuenta como record). Misma formula y limite de repeticiones que el historial.
      */
     public Optional<LastRecord> findLastRecord(UUID userId) {
         return jdbcTemplate.query(
@@ -293,10 +294,11 @@ public class TrainingStatsRepository {
                     JOIN exercises e ON e.id = wel.exercise_id
                     WHERE ws.user_id = ? AND ws.status = 'COMPLETED' AND %2$s
                 ) sets
-                WHERE prior_best IS NOT NULL AND e1rm > prior_best
+                WHERE prior_best IS NOT NULL AND e1rm > prior_best AND reps <= %3$d
                 ORDER BY completed_at DESC, e1rm DESC
                 LIMIT 1
-                """.formatted(WorkoutHistoryRepository.E1RM, WorkoutHistoryRepository.MEASURABLE),
+                """.formatted(WorkoutHistoryRepository.E1RM, WorkoutHistoryRepository.MEASURABLE,
+                        TrainingInsights.MAX_RECORD_REPS),
                 (rs, rowNum) -> new LastRecord(
                         rs.getObject("exercise_id", UUID.class).toString(),
                         rs.getString("name"),

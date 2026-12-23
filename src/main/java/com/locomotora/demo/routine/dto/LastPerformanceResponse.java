@@ -1,5 +1,6 @@
 package com.locomotora.demo.routine.dto;
 
+import com.locomotora.demo.progress.insights.TrainingInsights.MuscleShare;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -11,7 +12,9 @@ public record LastPerformanceResponse(
         String exerciseId,
         LastSession lastSession,
         BestSet bestSet,
-        Energy energy
+        Energy energy,
+        /** Musculos que suma cada serie, para el resumen al terminar (vacio si el ejercicio no tiene musculo). */
+        List<MuscleShare> muscles
 ) {
     /**
      * Para estimar las kcal mientras se entrena con la misma formula del servidor: clase del ejercicio y mejor

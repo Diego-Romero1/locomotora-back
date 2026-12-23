@@ -64,8 +64,10 @@ public class TrainingService {
         var last = statsRepository.findLastSessions(userId, ids);
         var best = statsRepository.findBestSets(userId, ids);
         var energy = statsRepository.findEnergyInfo(userId, ids, Instant.now().minus(WorkoutEnergyService.BEST_WINDOW));
+        var muscles = historyRepository.findMuscleShares(ids);
         return ids.stream()
-                .map(id -> new LastPerformanceResponse(id.toString(), last.get(id), best.get(id), energy.get(id)))
+                .map(id -> new LastPerformanceResponse(
+                        id.toString(), last.get(id), best.get(id), energy.get(id), muscles.getOrDefault(id, List.of())))
                 .toList();
     }
 

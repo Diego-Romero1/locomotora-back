@@ -1,5 +1,6 @@
 package com.locomotora.demo.routine.dto;
 
+import com.locomotora.demo.progress.insights.TrainingInsights.SessionInsights;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -45,7 +46,9 @@ public final class HistoryDtos {
             SessionListItem session,
             String notes,
             List<SessionExercise> exercises,
-            SessionEnergy energy
+            SessionEnergy energy,
+            /** Musculos, progresos, volumen, plan y descanso. {@code progress} va en el orden de {@code exercises}. */
+            SessionInsights insights
     ) {
     }
 

@@ -3,6 +3,7 @@ package com.locomotora.demo.progress.energy;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import com.locomotora.demo.progress.insights.TrainingInsights;
 import com.locomotora.demo.routine.dto.HistoryDtos.MuscleEffort;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository;
 import java.math.BigDecimal;
@@ -199,6 +200,37 @@ class WorkoutEnergyIntegrationTest {
         assertThat(history.findSessionsBetween(userId, from, to, 30)).hasSize(2);
         assertThat(history.findMuscleEffort(userId, from, to))
                 .extracting(MuscleEffort::completedSets).containsExactly(3);
+    }
+
+    /** V2: el detalle compara con la vez anterior a esa sesion, no con la ultima de todas. */
+    @Test
+    void previousSetsMusclesAndRecordsForTheSessionDetail() {
+        UUID userId = user("insights-detail@test.local");
+        UUID first = session(userId, "2026-11-02T18:00:00Z", "2026-11-02T18:30:00Z", null);
+        log(first, squat, 1, 1, 8, "70", null);
+        UUID second = session(userId, "2026-11-09T18:00:00Z", "2026-11-09T18:30:00Z", null);
+        log(second, squat, 1, 1, 8, "75", null);
+        log(second, squat, 1, 2, 7, "75", null);
+        log(second, legPress, 2, 1, 15, "150", null);
+        UUID third = session(userId, "2026-11-16T18:00:00Z", "2026-11-16T18:30:00Z", null);
+        log(third, squat, 1, 1, 8, "77.5", "2026-11-16T18:05:00Z");
+        // Supera la marca de prensa solo con una serie de 20: no es record.
+        log(third, legPress, 2, 1, 20, "150", null);
+        UUID later = session(userId, "2026-11-23T18:00:00Z", "2026-11-23T18:30:00Z", null);
+        log(later, squat, 1, 1, 8, "90", null);
+
+        assertThat(history.findPreviousSets(userId, third).get(squat))
+                .extracting(TrainingInsights.SetInput::weightKg, TrainingInsights.SetInput::reps)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple(75.0, 8), org.assertj.core.groups.Tuple.tuple(75.0, 7));
+        assertThat(history.findPreviousSets(userId, first)).isEmpty();
+        assertThat(history.findLogs(third).get(0).completedAt()).isEqualTo(Instant.parse("2026-11-16T18:05:00Z"));
+        assertThat(history.findMuscleShares(List.of(squat)).get(squat)).containsExactly(
+                new TrainingInsights.MuscleShare("Cuádriceps", 1), new TrainingInsights.MuscleShare("Glúteos", 0.5));
+        assertThat(history.countRecords(userId, List.of(first, second, third, later)))
+                .isEqualTo(Map.of(second, 1, third, 1, later, 1));
+        var record = new com.locomotora.demo.routine.repository.TrainingStatsRepository(jdbc)
+                .findLastRecord(userId).orElseThrow();
+        assertThat(record.exerciseName()).isEqualTo("Sentadilla trasera");
     }
 
     // ------------------------------------------------------------------ datos

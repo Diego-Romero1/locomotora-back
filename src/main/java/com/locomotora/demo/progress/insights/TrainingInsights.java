@@ -19,7 +19,7 @@ import java.util.Objects;
  */
 public final class TrainingInsights {
     /** Por encima, las formulas de fuerza estimada fallan demasiado para anunciar un record. */
-    static final int MAX_RECORD_REPS = 10;
+    public static final int MAX_RECORD_REPS = 10;
     /** Una repeticion de diferencia en todo el ejercicio es ruido. */
     static final int MIN_REPS_CHANGE = 2;
     static final double RECORD_MARGIN_KG = 0.05;

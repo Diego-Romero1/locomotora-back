@@ -16,6 +16,9 @@ import static org.mockito.Mockito.when;
 
 import com.locomotora.demo.common.ApiException;
 import com.locomotora.demo.progress.energy.WorkoutEnergyService;
+import com.locomotora.demo.progress.insights.TrainingInsights.MuscleShare;
+import com.locomotora.demo.progress.insights.TrainingInsights.ProgressKind;
+import com.locomotora.demo.progress.insights.TrainingInsights.SetInput;
 import com.locomotora.demo.routine.dto.HistoryDtos.SessionDetail;
 import com.locomotora.demo.routine.dto.HistoryDtos.SessionListItem;
 import com.locomotora.demo.routine.dto.HistoryDtos.SessionPage;
@@ -127,6 +130,11 @@ class WorkoutHistoryServiceTest {
                 log(set3, press, 2, 1, 12, "180")));
         // Mejor previa de sentadilla: 80 x 10 (106.7). La prensa nunca se hizo: no hay record.
         when(repository.findPriorBest(userId, sessionId)).thenReturn(Map.of(squat, new BigDecimal("106.67")));
+        when(repository.findMuscleShares(any())).thenReturn(Map.of(
+                squat, List.of(new MuscleShare("Cuádriceps", 1), new MuscleShare("Glúteos", 0.5)),
+                press, List.of(new MuscleShare("Cuádriceps", 1))));
+        when(repository.findPreviousSets(userId, sessionId)).thenReturn(Map.of(
+                squat, List.of(new SetInput(80.0, 10, null))));
 
         SessionDetail detail = service.detail(sessionId);
 
@@ -135,6 +143,12 @@ class WorkoutHistoryServiceTest {
         assertFalse(detail.exercises().get(1).sets().get(0).record());
         assertEquals(1, detail.session().recordCount());
         assertEquals(8, detail.exercises().get(0).plan().repsMin());
+        // El analisis va en el mismo orden que los ejercicios.
+        assertEquals(List.of(ProgressKind.RECORD, ProgressKind.FIRST_TIME),
+                detail.insights().progress().stream().map(item -> item.kind()).toList());
+        assertEquals("Cuádriceps", detail.insights().muscleSets().get(0).muscle());
+        assertEquals(3, detail.insights().muscleSets().get(0).total());
+        assertEquals(1, detail.insights().improved());
     }
 
     @Test
@@ -143,6 +157,9 @@ class WorkoutHistoryServiceTest {
         assertNull(WorkoutHistoryService.recordSet(same, new BigDecimal("106.66")));
         assertNull(WorkoutHistoryService.recordSet(same, null));
         assertNotNull(WorkoutHistoryService.recordSet(same, new BigDecimal("100")));
+        // Mas de 10 repeticiones no es record, aunque la formula de un numero mayor.
+        assertNull(WorkoutHistoryService.recordSet(
+                List.of(log(UUID.randomUUID(), squat, 1, 1, 15, "80")), new BigDecimal("100")));
     }
 
     @Test
@@ -297,6 +314,6 @@ class WorkoutHistoryServiceTest {
 
     private LogRow log(UUID id, UUID exerciseId, int position, int setNumber, int reps, String weight) {
         return new LogRow(id, exerciseId, exerciseId.equals(squat) ? "Sentadilla" : "Prensa", "Cuádriceps", null,
-                position, setNumber, reps, new BigDecimal(weight), true, null, 8, 10, null, 120, new BigDecimal("20.50"));
+                position, setNumber, reps, new BigDecimal(weight), true, null, 8, 10, null, 120, new BigDecimal("20.50"), null);
     }
 }
