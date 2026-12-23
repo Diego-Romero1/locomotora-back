@@ -265,13 +265,26 @@ class WorkoutHistoryServiceTest {
     @Test
     void periodRejectsInvertedTooLongOrHalfComparedRanges() {
         assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ApiException.class,
-                () -> service.period("UTC", "2026-11-10", "2026-11-01", null, null)).status());
+                () -> service.period("UTC", "2026-11-10", "2026-11-01", null, null, NOW)).status());
         assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ApiException.class,
-                () -> service.period("UTC", "2023-01-01", "2026-11-01", null, null)).status());
+                () -> service.period("UTC", "2023-01-01", "2026-11-01", null, null, NOW)).status());
         assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ApiException.class,
-                () -> service.period("UTC", "2026-11-01", "2026-11-10", "2026-10-01", null)).status());
+                () -> service.period("UTC", "2026-11-01", "2026-11-10", "2026-10-01", null, NOW)).status());
         assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ApiException.class,
-                () -> service.period("UTC", "1 de noviembre", "2026-11-10", null, null)).status());
+                () -> service.period("UTC", "1 de noviembre", "2026-11-10", null, null, NOW)).status());
+    }
+
+    @Test
+    void countedDaysSkipTheFutureAndTheDaysBeforeTheFirstWorkout() {
+        LocalDate start = LocalDate.of(2026, 12, 1);
+        LocalDate end = LocalDate.of(2026, 12, 31);
+        LocalDate today = LocalDate.of(2026, 12, 23);
+        LocalDate longAgo = LocalDate.of(2026, 3, 1);
+        assertEquals(23, WorkoutHistoryService.countedDays(start, end, longAgo, today));
+        assertEquals(4, WorkoutHistoryService.countedDays(start, end, LocalDate.of(2026, 12, 20), today));
+        assertEquals(30, WorkoutHistoryService.countedDays(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), longAgo, today));
+        assertEquals(0, WorkoutHistoryService.countedDays(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), today, today));
+        assertEquals(23, WorkoutHistoryService.countedDays(start, end, null, today));
     }
 
     @Test
@@ -301,6 +314,8 @@ class WorkoutHistoryServiceTest {
         verify(repository).findExerciseRecords(eq(userId), eq(squat));
         verify(repository, never()).findSessions(any(), isNull(), isNull(), anyInt());
     }
+
+    private static final Instant NOW = Instant.parse("2026-12-23T12:00:00Z");
 
     // ------------------------------------------------------------------ helpers
 

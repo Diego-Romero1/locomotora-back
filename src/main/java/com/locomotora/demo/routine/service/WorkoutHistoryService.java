@@ -6,6 +6,8 @@ import com.locomotora.demo.progress.energy.WorkoutEnergyService;
 import com.locomotora.demo.progress.insights.TrainingInsights;
 import com.locomotora.demo.progress.insights.TrainingInsights.ExerciseInput;
 import com.locomotora.demo.progress.insights.TrainingInsights.MuscleShare;
+import com.locomotora.demo.progress.insights.TrainingInsights.PeriodExercise;
+import com.locomotora.demo.progress.insights.TrainingInsights.PeriodInsights;
 import com.locomotora.demo.progress.insights.TrainingInsights.SessionInput;
 import com.locomotora.demo.progress.insights.TrainingInsights.SessionInsights;
 import com.locomotora.demo.progress.insights.TrainingInsights.SetInput;
@@ -26,6 +28,7 @@ import com.locomotora.demo.routine.dto.HistoryDtos.TrainedExercise;
 import com.locomotora.demo.routine.dto.HistoryDtos.WeekStats;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.LogRow;
+import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.PeriodSetRow;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.SessionRow;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.WeekRow;
 import java.math.BigDecimal;
@@ -201,7 +204,7 @@ public class WorkoutHistoryService {
      * si se pide. El grafico va por dia hasta 14 dias, por semana hasta 120 y por mes en adelante.
      */
     public PeriodSummary period(
-            String timeZone, String from, String to, String previousFrom, String previousTo) {
+            String timeZone, String from, String to, String previousFrom, String previousTo, Instant now) {
         UUID userId = CurrentUser.id();
         ZoneId zone = TrainingService.parseZone(timeZone);
         LocalDate start = parseDate(from, "from");
@@ -249,7 +252,47 @@ public class WorkoutHistoryService {
                 buckets,
                 repository.findMuscleEffort(userId, fromAt, toAt),
                 sessions,
-                totals.sessions());
+                totals.sessions(),
+                periodInsights(userId, zone, start, end, now));
+    }
+
+    private PeriodInsights periodInsights(UUID userId, ZoneId zone, LocalDate start, LocalDate end, Instant now) {
+        Instant from = start.atStartOfDay(zone).toInstant();
+        Map<UUID, List<PeriodSetRow>> byExercise = repository
+                .findPeriodSets(userId, from, end.plusDays(1).atStartOfDay(zone).toInstant())
+                .stream()
+                .collect(Collectors.groupingBy(PeriodSetRow::exerciseId, LinkedHashMap::new, Collectors.toList()));
+        Map<UUID, List<MuscleShare>> muscles = repository.findMuscleShares(byExercise.keySet());
+        Map<UUID, List<SetInput>> before = repository.findBestSessionSetsBefore(userId, byExercise.keySet(), from);
+        Map<UUID, BigDecimal> bestBefore = repository.findBestBefore(userId, byExercise.keySet(), from);
+        List<PeriodExercise> exercises = byExercise.entrySet().stream()
+                .map(entry -> {
+                    BigDecimal best = bestBefore.get(entry.getKey());
+                    List<List<SetInput>> sessions = List.copyOf(entry.getValue().stream()
+                            .collect(Collectors.groupingBy(PeriodSetRow::sessionId, LinkedHashMap::new,
+                                    Collectors.mapping(PeriodSetRow::set, Collectors.toList())))
+                            .values());
+                    return new PeriodExercise(
+                            entry.getKey().toString(),
+                            entry.getValue().get(0).exerciseName(),
+                            muscles.getOrDefault(entry.getKey(), List.of()),
+                            best == null ? null : best.doubleValue(),
+                            before.get(entry.getKey()),
+                            sessions);
+                })
+                .toList();
+        LocalDate firstWorkout = repository.findFirstWorkoutAt(userId)
+                .map(at -> at.atZone(zone).toLocalDate())
+                .orElse(null);
+        return TrainingInsights.analyzePeriod(
+                countedDays(start, end, firstWorkout, now.atZone(zone).toLocalDate()), exercises);
+    }
+
+    /** Dias del periodo que ya pasaron, sin contar los anteriores al primer entrenamiento de la persona. */
+    static int countedDays(LocalDate start, LocalDate end, LocalDate firstWorkout, LocalDate today) {
+        LocalDate from = firstWorkout != null && firstWorkout.isAfter(start) ? firstWorkout : start;
+        LocalDate to = end.isAfter(today) ? today : end;
+        return (int) Math.max(0, java.time.temporal.ChronoUnit.DAYS.between(from, to) + 1);
     }
 
     static String granularity(LocalDate start, LocalDate end) {

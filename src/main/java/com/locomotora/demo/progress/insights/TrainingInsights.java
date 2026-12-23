@@ -122,6 +122,38 @@ public final class TrainingInsights {
     ) {
     }
 
+    /**
+     * Un ejercicio dentro de un periodo. {@code sessions}: sus series hechas, una lista por sesion, de la mas vieja a
+     * la mas nueva. {@code bestSetsBefore}: la mejor sesion anterior al periodo (null o vacio si no hay).
+     */
+    public record PeriodExercise(
+            String exerciseId,
+            String name,
+            List<MuscleShare> muscles,
+            Double previousBestE1rmKg,
+            List<SetInput> bestSetsBefore,
+            List<List<SetInput>> sessions
+    ) {
+    }
+
+    /** {@code sessions}: en cuantas sesiones del periodo se hizo. */
+    public record ExerciseChange(String exerciseId, String name, int sessions, Progress progress) {
+    }
+
+    /**
+     * {@code days}: dias del periodo que ya pasaron, desde el primer entrenamiento de la persona. {@code muscleSets}
+     * son totales; el promedio semanal sale de {@link #weeklyAverage}.
+     */
+    public record PeriodInsights(
+            int days,
+            List<MuscleSets> muscleSets,
+            List<MuscleVolume> muscleVolume,
+            List<ExerciseChange> progress,
+            int improved,
+            int compared
+    ) {
+    }
+
     /** Guia semanal de series por musculo. Es orientativa: los cortes no salen de un estudio. */
     public enum VolumeBand {
         LOW, BUILDING, SOLID, HIGH
@@ -143,8 +175,7 @@ public final class TrainingInsights {
     }
 
     public static SessionInsights analyze(SessionInput session) {
-        Map<String, double[]> sets = new LinkedHashMap<>();
-        Map<String, Double> volumes = new LinkedHashMap<>();
+        MuscleTally tally = new MuscleTally();
         double volume = 0;
         double current = 0;
         double previous = 0;
@@ -158,15 +189,7 @@ public final class TrainingInsights {
             double exerciseVolume = volume(exercise.sets(), count);
             done += count;
             volume += exerciseVolume;
-            for (MuscleShare share : exercise.muscles()) {
-                double[] totals = sets.computeIfAbsent(share.muscle(), key -> new double[2]);
-                if (share.share() >= 1) {
-                    totals[0] += count;
-                    volumes.merge(share.muscle(), exerciseVolume, Double::sum);
-                } else {
-                    totals[1] += share.share() * count;
-                }
-            }
+            tally.add(exercise.muscles(), count, exerciseVolume);
 
             List<SetInput> last = exercise.lastSets() == null ? List.of() : exercise.lastSets();
             int same = Math.min(count, last.size());
@@ -180,25 +203,11 @@ public final class TrainingInsights {
             addRests(exercise, rests, plannedRests);
         }
 
-        List<MuscleSets> muscleSets = sets.entrySet().stream()
-                .map(entry -> new MuscleSets(entry.getKey(), entry.getValue()[0], entry.getValue()[1],
-                        entry.getValue()[0] + entry.getValue()[1]))
-                .filter(item -> item.total() > 0)
-                .sorted(Comparator.comparingDouble(MuscleSets::total).reversed()
-                        .thenComparing(Comparator.comparingDouble(MuscleSets::direct).reversed())
-                        .thenComparing(MuscleSets::muscle))
-                .toList();
-        List<MuscleVolume> muscleVolume = volumes.entrySet().stream()
-                .filter(entry -> entry.getValue() > 0)
-                .map(entry -> new MuscleVolume(entry.getKey(), round(entry.getValue())))
-                .sorted(Comparator.comparingDouble(MuscleVolume::volumeKg).reversed()
-                        .thenComparing(MuscleVolume::muscle))
-                .toList();
         List<Progress> known = progress.stream().filter(Objects::nonNull).toList();
         Integer planned = session.plannedSets();
         return new SessionInsights(
-                muscleSets,
-                muscleVolume,
+                tally.sets(),
+                tally.volume(),
                 round(volume),
                 previous > 0
                         ? new ComparableVolume(round(current), round(previous),
@@ -212,6 +221,111 @@ public final class TrainingInsights {
                         : (int) Math.min(100, Math.round(done * 100.0 / planned))),
                 median(rests),
                 median(plannedRests));
+    }
+
+    /**
+     * Un periodo: series y kilos por musculo, y cada ejercicio contra lo mejor que se tenia antes. {@code days}: dias
+     * que cuentan para el promedio semanal.
+     */
+    public static PeriodInsights analyzePeriod(int days, List<PeriodExercise> exercises) {
+        MuscleTally tally = new MuscleTally();
+        List<ExerciseChange> changes = new ArrayList<>();
+        for (PeriodExercise exercise : exercises) {
+            for (List<SetInput> sets : exercise.sessions()) {
+                tally.add(exercise.muscles(), sets.size(), volume(sets, sets.size()));
+            }
+            Progress progress = bestProgress(exercise);
+            if (progress != null) {
+                changes.add(new ExerciseChange(
+                        exercise.exerciseId(), exercise.name(), exercise.sessions().size(), progress));
+            }
+        }
+        // Lo que mas destaca primero; a igual mensaje, lo que mas se hizo.
+        changes.sort(Comparator.comparing((ExerciseChange change) -> change.progress().kind())
+                .thenComparing(Comparator.comparingInt(ExerciseChange::sessions).reversed())
+                .thenComparing(ExerciseChange::name));
+        return new PeriodInsights(
+                days,
+                tally.sets(),
+                tally.volume(),
+                changes,
+                (int) changes.stream().filter(change -> change.progress().kind().improved()).count(),
+                (int) changes.stream().filter(change -> change.progress().kind() != ProgressKind.FIRST_TIME).count());
+    }
+
+    /**
+     * El mejor mensaje entre las sesiones del periodo, todas contra el mismo punto de partida: la mejor sesion anterior
+     * o, si el ejercicio empezo en el periodo, su primera sesion. Con una sola sesion es la primera vez.
+     */
+    private static Progress bestProgress(PeriodExercise exercise) {
+        List<List<SetInput>> sessions = exercise.sessions().stream().filter(sets -> !withReps(sets).isEmpty()).toList();
+        if (sessions.isEmpty()) {
+            return null;
+        }
+        List<SetInput> baseline = exercise.bestSetsBefore();
+        Double bestBefore = exercise.previousBestE1rmKg();
+        if (withReps(baseline).isEmpty() && sessions.size() > 1) {
+            baseline = sessions.get(0);
+            bestBefore = withReps(baseline).stream().filter(set -> weight(set) > 0)
+                    .map(TrainingInsights::estimatedOneRepMax).max(Comparator.naturalOrder()).orElse(null);
+            sessions = sessions.subList(1, sessions.size());
+        }
+        Progress best = null;
+        for (List<SetInput> sets : sessions) {
+            Progress progress = progressOf(new ExerciseInput(exercise.muscles(), null, bestBefore, sets, baseline));
+            if (best == null || BY_MERIT.compare(progress, best) > 0) {
+                best = progress;
+            }
+        }
+        return best;
+    }
+
+    /** El mayor es el que mas mejora: primero por mensaje y, dentro de cada uno, por cuanto. */
+    private static final Comparator<Progress> BY_MERIT = Comparator
+            .comparing(Progress::kind, Comparator.reverseOrder())
+            .thenComparingDouble(progress -> progress.kind() == ProgressKind.RECORD
+                    ? estimatedOneRepMax(new SetInput(progress.weightKg(), progress.reps(), null))
+                    : 0)
+            .thenComparingDouble(Progress::deltaKg)
+            .thenComparingInt(Progress::deltaReps)
+            .thenComparingInt(Progress::reps);
+
+    /** Series y kilos por musculo: las directas suman 1 y los kilos; las de apoyo, solo su parte de la serie. */
+    private static final class MuscleTally {
+        private final Map<String, double[]> sets = new LinkedHashMap<>();
+        private final Map<String, Double> volumes = new LinkedHashMap<>();
+
+        void add(List<MuscleShare> muscles, int count, double volumeKg) {
+            for (MuscleShare share : muscles) {
+                double[] totals = sets.computeIfAbsent(share.muscle(), key -> new double[2]);
+                if (share.share() >= 1) {
+                    totals[0] += count;
+                    volumes.merge(share.muscle(), volumeKg, Double::sum);
+                } else {
+                    totals[1] += share.share() * count;
+                }
+            }
+        }
+
+        List<MuscleSets> sets() {
+            return sets.entrySet().stream()
+                    .map(entry -> new MuscleSets(entry.getKey(), entry.getValue()[0], entry.getValue()[1],
+                            entry.getValue()[0] + entry.getValue()[1]))
+                    .filter(item -> item.total() > 0)
+                    .sorted(Comparator.comparingDouble(MuscleSets::total).reversed()
+                            .thenComparing(Comparator.comparingDouble(MuscleSets::direct).reversed())
+                            .thenComparing(MuscleSets::muscle))
+                    .toList();
+        }
+
+        List<MuscleVolume> volume() {
+            return volumes.entrySet().stream()
+                    .filter(entry -> entry.getValue() > 0)
+                    .map(entry -> new MuscleVolume(entry.getKey(), round(entry.getValue())))
+                    .sorted(Comparator.comparingDouble(MuscleVolume::volumeKg).reversed()
+                            .thenComparing(MuscleVolume::muscle))
+                    .toList();
+        }
     }
 
     /** Un solo mensaje por ejercicio, el primero que se cumple. Null sin series con repeticiones. */

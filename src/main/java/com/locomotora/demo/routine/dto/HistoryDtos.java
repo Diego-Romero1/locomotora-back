@@ -1,5 +1,6 @@
 package com.locomotora.demo.routine.dto;
 
+import com.locomotora.demo.progress.insights.TrainingInsights.PeriodInsights;
 import com.locomotora.demo.progress.insights.TrainingInsights.SessionInsights;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
@@ -201,7 +202,9 @@ public final class HistoryDtos {
             List<PeriodBucket> buckets,
             List<MuscleEffort> muscles,
             List<SessionListItem> sessions,
-            int sessionCount
+            int sessionCount,
+            /** Series por musculo y en que se progreso contra lo mejor de antes. */
+            PeriodInsights insights
     ) {
     }
 

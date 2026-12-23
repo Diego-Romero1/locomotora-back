@@ -85,7 +85,7 @@ public class WorkoutHistoryController {
             @RequestParam(required = false) String previousFrom,
             @RequestParam(required = false) String previousTo
     ) {
-        return historyService.period(tz, from, to, previousFrom, previousTo);
+        return historyService.period(tz, from, to, previousFrom, previousTo, Instant.now());
     }
 
     /** Kcal y series por grupo muscular de las ultimas semanas (por defecto, solo la actual). */

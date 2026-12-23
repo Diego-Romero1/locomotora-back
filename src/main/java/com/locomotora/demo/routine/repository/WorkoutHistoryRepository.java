@@ -239,10 +239,8 @@ public class WorkoutHistoryRepository {
                 ORDER BY p.exercise_id, wel.exercise_position NULLS FIRST, wel.set_number
                 """,
                 rs -> {
-                    BigDecimal weight = rs.getBigDecimal("weight_kg");
                     result.computeIfAbsent(rs.getObject("exercise_id", UUID.class), key -> new ArrayList<>())
-                            .add(new SetInput(weight == null ? null : weight.doubleValue(),
-                                    (Integer) rs.getObject("reps"), null));
+                            .add(mapSet(rs));
                 },
                 userId,
                 sessionId,
@@ -630,6 +628,124 @@ public class WorkoutHistoryRepository {
                 Timestamp.from(to),
                 limit
         );
+    }
+
+    public record PeriodSetRow(UUID exerciseId, String exerciseName, UUID sessionId, SetInput set) {
+    }
+
+    /** Todas las series hechas del periodo (sin registros sueltos), de la sesion mas vieja a la mas nueva. */
+    public List<PeriodSetRow> findPeriodSets(UUID userId, Instant from, Instant to) {
+        return jdbcTemplate.query(
+                """
+                SELECT wel.exercise_id, e.name, ws.id AS session_id, wel.reps, wel.weight_kg
+                FROM workout_sessions ws
+                JOIN workout_exercise_logs wel ON wel.workout_session_id = ws.id AND wel.completed
+                JOIN exercises e ON e.id = wel.exercise_id
+                WHERE ws.user_id = ? AND ws.status = 'COMPLETED' AND ws.kind <> 'QUICK_LOG'
+                  AND ws.completed_at >= ? AND ws.completed_at < ?
+                ORDER BY ws.completed_at, ws.id, wel.exercise_position NULLS FIRST, wel.set_number
+                """,
+                (rs, rowNum) -> new PeriodSetRow(
+                        rs.getObject("exercise_id", UUID.class),
+                        rs.getString("name"),
+                        rs.getObject("session_id", UUID.class),
+                        mapSet(rs)
+                ),
+                userId,
+                Timestamp.from(from),
+                Timestamp.from(to)
+        );
+    }
+
+    /**
+     * Series de la mejor sesion de cada ejercicio antes de {@code before}: la de mas peso; a igual peso, la de mas
+     * repeticiones con ese peso; a igual todo, la mas reciente.
+     */
+    public Map<UUID, List<SetInput>> findBestSessionSetsBefore(UUID userId, Collection<UUID> exerciseIds, Instant before) {
+        Map<UUID, List<SetInput>> result = new HashMap<>();
+        if (exerciseIds.isEmpty()) {
+            return result;
+        }
+        jdbcTemplate.query(
+                connection -> {
+                    var statement = connection.prepareStatement(
+                            """
+                            WITH sets AS (
+                                SELECT wel.exercise_id, ws.id AS session_id, ws.completed_at, wel.reps,
+                                       COALESCE(wel.weight_kg, 0) AS weight,
+                                       max(COALESCE(wel.weight_kg, 0)) OVER (PARTITION BY wel.exercise_id, ws.id) AS top
+                                FROM workout_exercise_logs wel
+                                JOIN workout_sessions ws ON ws.id = wel.workout_session_id
+                                WHERE ws.user_id = ? AND ws.status = 'COMPLETED' AND ws.completed_at < ?
+                                  AND wel.exercise_id = ANY (?) AND wel.completed AND wel.reps > 0
+                            ), best AS (
+                                SELECT DISTINCT ON (exercise_id) exercise_id, session_id
+                                FROM sets
+                                WHERE weight = top
+                                GROUP BY exercise_id, session_id, completed_at, top
+                                ORDER BY exercise_id, top DESC, sum(reps) DESC, completed_at DESC
+                            )
+                            SELECT b.exercise_id, wel.reps, wel.weight_kg
+                            FROM best b
+                            JOIN workout_exercise_logs wel
+                              ON wel.workout_session_id = b.session_id AND wel.exercise_id = b.exercise_id AND wel.completed
+                            ORDER BY b.exercise_id, wel.exercise_position NULLS FIRST, wel.set_number
+                            """);
+                    statement.setObject(1, userId);
+                    statement.setTimestamp(2, Timestamp.from(before));
+                    statement.setArray(3, connection.createArrayOf("uuid", exerciseIds.toArray()));
+                    return statement;
+                },
+                rs -> {
+                    result.computeIfAbsent(rs.getObject("exercise_id", UUID.class), key -> new ArrayList<>())
+                            .add(mapSet(rs));
+                }
+        );
+        return result;
+    }
+
+    /** Mejor fuerza estimada de cada ejercicio antes de {@code before}. */
+    public Map<UUID, BigDecimal> findBestBefore(UUID userId, Collection<UUID> exerciseIds, Instant before) {
+        Map<UUID, BigDecimal> result = new HashMap<>();
+        if (exerciseIds.isEmpty()) {
+            return result;
+        }
+        jdbcTemplate.query(
+                connection -> {
+                    var statement = connection.prepareStatement(
+                            """
+                            SELECT wel.exercise_id, max(%1$s) AS best
+                            FROM workout_exercise_logs wel
+                            JOIN workout_sessions ws ON ws.id = wel.workout_session_id
+                            WHERE ws.user_id = ? AND ws.status = 'COMPLETED' AND ws.completed_at < ?
+                              AND wel.exercise_id = ANY (?) AND %2$s
+                            GROUP BY wel.exercise_id
+                            """.formatted(E1RM, MEASURABLE));
+                    statement.setObject(1, userId);
+                    statement.setTimestamp(2, Timestamp.from(before));
+                    statement.setArray(3, connection.createArrayOf("uuid", exerciseIds.toArray()));
+                    return statement;
+                },
+                rs -> {
+                    result.put(rs.getObject("exercise_id", UUID.class), rs.getBigDecimal("best"));
+                }
+        );
+        return result;
+    }
+
+    public Optional<Instant> findFirstWorkoutAt(UUID userId) {
+        Timestamp first = jdbcTemplate.queryForObject(
+                "SELECT min(completed_at) FROM workout_sessions "
+                        + "WHERE user_id = ? AND status = 'COMPLETED' AND kind <> 'QUICK_LOG'",
+                Timestamp.class,
+                userId
+        );
+        return Optional.ofNullable(first).map(Timestamp::toInstant);
+    }
+
+    private static SetInput mapSet(ResultSet rs) throws SQLException {
+        BigDecimal weight = rs.getBigDecimal("weight_kg");
+        return new SetInput(weight == null ? null : weight.doubleValue(), (Integer) rs.getObject("reps"), null);
     }
 
     private SessionRow mapSession(ResultSet rs, int recordCount) throws SQLException {

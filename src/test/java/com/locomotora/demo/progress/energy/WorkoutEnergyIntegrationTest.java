@@ -233,6 +233,44 @@ class WorkoutEnergyIntegrationTest {
         assertThat(record.exerciseName()).isEqualTo("Sentadilla trasera");
     }
 
+    /** V3: el periodo se compara con la mejor sesion anterior, aunque no sea la ultima. */
+    @Test
+    void periodSetsAndTheBestSessionBeforeThePeriod() {
+        UUID userId = user("insights-period@test.local");
+        assertThat(history.findFirstWorkoutAt(userId)).isEmpty();
+        UUID heavy = session(userId, "2026-11-02T18:00:00Z", "2026-11-02T18:30:00Z", null);
+        log(heavy, squat, 1, 1, 10, "60", null);
+        log(heavy, squat, 1, 2, 8, "80", null);
+        log(heavy, squat, 1, 3, 8, "80", null);
+        // Mismo peso con menos repeticiones, y despues una semana ligera: ninguna es la mejor.
+        UUID fewer = session(userId, "2026-11-09T18:00:00Z", "2026-11-09T18:30:00Z", null);
+        log(fewer, squat, 1, 1, 8, "80", null);
+        UUID light = session(userId, "2026-11-16T18:00:00Z", "2026-11-16T18:30:00Z", null);
+        log(light, squat, 1, 1, 12, "70", null);
+        Instant from = Instant.parse("2026-11-23T03:00:00Z");
+        UUID inside = session(userId, "2026-11-24T18:00:00Z", "2026-11-24T18:30:00Z", null);
+        log(inside, squat, 1, 1, 8, "82.5", null);
+        log(inside, legPress, 2, 1, 10, "150", null);
+        jdbc.update("""
+                INSERT INTO workout_exercise_logs
+                    (workout_session_id, exercise_id, exercise_position, set_number, reps, weight_kg, completed)
+                VALUES (?, ?, 2, 2, 10, 150, false)
+                """, inside, legPress);
+        UUID after = session(userId, "2026-12-01T18:00:00Z", "2026-12-01T18:30:00Z", null);
+        log(after, squat, 1, 1, 8, "100", null);
+
+        assertThat(history.findPeriodSets(userId, from, Instant.parse("2026-11-30T03:00:00Z")))
+                .extracting(WorkoutHistoryRepository.PeriodSetRow::exerciseName, row -> row.set().weightKg())
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("Sentadilla trasera", 82.5),
+                        org.assertj.core.groups.Tuple.tuple("Prensa 45 grados", 150.0));
+        var before = history.findBestSessionSetsBefore(userId, List.of(squat, legPress), from);
+        assertThat(before).containsOnlyKeys(squat);
+        assertThat(before.get(squat)).extracting(TrainingInsights.SetInput::weightKg).containsExactly(60.0, 80.0, 80.0);
+        assertThat(history.findBestBefore(userId, List.of(squat, legPress), from).get(squat))
+                .isCloseTo(new BigDecimal("101.33"), within(new BigDecimal("0.01")));
+        assertThat(history.findFirstWorkoutAt(userId)).contains(Instant.parse("2026-11-02T18:30:00Z"));
+    }
+
     // ------------------------------------------------------------------ datos
 
     private static UUID exercise(String name) {
