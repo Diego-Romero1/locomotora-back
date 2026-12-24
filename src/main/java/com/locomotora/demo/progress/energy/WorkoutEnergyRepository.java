@@ -41,8 +41,13 @@ public class WorkoutEnergyRepository {
             String primaryMuscleGroup,
             String mechanic,
             String equipment,
-            String exerciseType
+            String exerciseType,
+            String measure
     ) {
+        /** En los ejercicios que se aguantan, {@code reps} guarda segundos. */
+        boolean timed() {
+            return "SECONDS".equals(measure);
+        }
     }
 
     public record ProfileData(String sex, LocalDate birthDate, BigDecimal heightCm, BigDecimal weightKg) {
@@ -72,7 +77,7 @@ public class WorkoutEnergyRepository {
                 """
                 SELECT wel.id, wel.exercise_id, COALESCE(wel.exercise_position, 0) AS position, wel.reps, wel.weight_kg,
                        wel.duration_seconds, wel.completed_at, e.name, e.name_en, e.primary_muscle_group,
-                       e.mechanic, e.equipment, e.exercise_type
+                       e.mechanic, e.equipment, e.exercise_type, e.measure
                 FROM workout_exercise_logs wel
                 JOIN exercises e ON e.id = wel.exercise_id
                 WHERE wel.workout_session_id = ? AND wel.completed
@@ -91,7 +96,8 @@ public class WorkoutEnergyRepository {
                         rs.getString("primary_muscle_group"),
                         rs.getString("mechanic"),
                         rs.getString("equipment"),
-                        rs.getString("exercise_type")
+                        rs.getString("exercise_type"),
+                        rs.getString("measure")
                 ),
                 sessionId
         );

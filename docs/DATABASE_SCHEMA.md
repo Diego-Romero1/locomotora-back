@@ -207,6 +207,8 @@ Campos principales:
 | V12     | `V12__ai_settings_and_usage.sql`         | `user_ai_settings` (modelo de IA elegido para el coach y para rutinas; desde el 2026-11-15 solo se permite Qwen y las elecciones viejas vuelven al de por defecto) y `ai_usage` (una fila por llamada al modelo, con tokens; limites diarios y costo). |
 | V21     | `V21__google_sign_in.sql`                | Login con Google: `users.password_hash` pasa a aceptar NULL y se agrega `users.google_subject` (unico). |
 | V22     | `V22__admin_activity.sql`                | Panel de admin: `users.last_seen_at`, `user_daily_activity` (tiempo de uso por usuario y dia local) y `admin_audit_log` (habilitar/inhabilitar cuentas). |
+| V31     | `V31__routine_templates.sql`             | 29 plantillas mas, `routines.template_place` y `template_focus`, `user_profiles.training_focus`, `exercises.measure` (`REPS` o `SECONDS`) y 4 ejercicios de espalda para casa. |
+| V32     | `V32__calisthenics_description.sql`      | Descripcion de la plantilla `CALI3` sin dar por hecha la barra |
 
 ### Tablas agregadas en V2 y V3
 

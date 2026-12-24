@@ -152,7 +152,8 @@ public class WorkoutHistoryRepository {
             BigDecimal targetWeightKg,
             Integer restSeconds,
             BigDecimal energyKcal,
-            Instant completedAt
+            Instant completedAt,
+            String measure
     ) {
     }
 
@@ -162,7 +163,7 @@ public class WorkoutHistoryRepository {
                 SELECT wel.id, wel.exercise_id, e.name, e.primary_muscle_group, wel.routine_exercise_id,
                        wel.exercise_position, wel.set_number, wel.reps, wel.weight_kg, wel.completed, wel.notes,
                        wel.target_reps_min, wel.target_reps_max, wel.target_weight_kg, wel.rest_seconds,
-                       wel.energy_kcal, wel.completed_at
+                       wel.energy_kcal, wel.completed_at, e.measure
                 FROM workout_exercise_logs wel
                 JOIN exercises e ON e.id = wel.exercise_id
                 WHERE wel.workout_session_id = ?
@@ -187,7 +188,8 @@ public class WorkoutHistoryRepository {
                         rs.getBigDecimal("target_weight_kg"),
                         (Integer) rs.getObject("rest_seconds"),
                         rs.getBigDecimal("energy_kcal"),
-                        completedAt == null ? null : completedAt.toInstant()
+                        completedAt == null ? null : completedAt.toInstant(),
+                        rs.getString("measure")
                     );
                 },
                 sessionId
@@ -627,6 +629,45 @@ public class WorkoutHistoryRepository {
                 Timestamp.from(from),
                 Timestamp.from(to),
                 limit
+        );
+    }
+
+    /** Una sesion del periodo con sus totales, para sumar solo las elegidas. */
+    public record PeriodWorkoutRow(
+            UUID sessionId, String routineTitle, String dayTitle, LocalDate day, int completedSets,
+            BigDecimal volumeKg, BigDecimal energyKcal, long activeSeconds, boolean partial) {
+    }
+
+    /** Sesiones del periodo (sin registros sueltos), de la mas vieja a la mas nueva. */
+    public List<PeriodWorkoutRow> findPeriodWorkouts(UUID userId, String zoneId, Instant from, Instant to) {
+        String zone = PostgresZones.resolve(jdbcTemplate, zoneId);
+        return jdbcTemplate.query(
+                """
+                SELECT ws.id,
+                       COALESCE(ws.routine_title, (SELECT r.title FROM routines r WHERE r.id = ws.routine_id)) AS routine_title,
+                       COALESCE(ws.day_title, (SELECT rd.title FROM routine_days rd WHERE rd.id = ws.routine_day_id)) AS day_title,
+                       (ws.completed_at AT TIME ZONE ?)::date AS day,
+                       l.completed_sets,
+                       COALESCE(l.volume, 0) AS volume,
+                       COALESCE(l.energy, 0) AS energy,
+                       COALESCE(GREATEST(0, extract(epoch FROM ws.completed_at - ws.started_at)), 0) AS active_seconds,
+                       COALESCE(l.completed_sets < ws.planned_sets, false) AS partial
+                """ + PERIOD_SESSIONS + " ORDER BY ws.completed_at, ws.id",
+                (rs, rowNum) -> new PeriodWorkoutRow(
+                        rs.getObject("id", UUID.class),
+                        rs.getString("routine_title"),
+                        rs.getString("day_title"),
+                        rs.getObject("day", LocalDate.class),
+                        rs.getInt("completed_sets"),
+                        rs.getBigDecimal("volume"),
+                        rs.getBigDecimal("energy"),
+                        rs.getLong("active_seconds"),
+                        rs.getBoolean("partial")
+                ),
+                zone,
+                userId,
+                Timestamp.from(from),
+                Timestamp.from(to)
         );
     }
 

@@ -1,77 +1,79 @@
-# Plantillas de rutinas de hipertrofia
+# Plantillas de rutinas
 
-Actualizado: 2026-10-09
+Actualizado: 2026-12-24 (T1 a T4)
 
-## Objetivo
+36 plantillas globales (7 de V6 y 29 de V31) para los cinco objetivos, en gimnasio, con barra y mancuernas, en casa y con
+kettlebell. El servidor recomienda una según el perfil y la **adapta**: cambia los ejercicios que la persona no puede hacer
+y recorta los días que no entran en su tiempo.
 
-Sistema de plantillas globales de hipertrofia para gimnasio que permite:
+## Modelo
 
-- recomendar una rutina compatible con el perfil del usuario,
-- mostrar el detalle multi-dia,
-- clonar la plantilla a la cuenta del usuario para usarla como rutina propia,
-- sumar otros objetivos y categorias en el futuro sin cambiar el modelo.
+No hay tabla de plantillas: son filas de `routines` con `user_id = NULL`, `source = 'TEMPLATE'` y `template_key`.
 
-## Decision de modelo
+- `template_place` (V31): `FULL_GYM`, `BASIC_GYM`, `HOME_EQUIPPED`, `HOME_NONE` o `HOME_KETTLEBELL`.
+- `template_focus` (V31): `GLUTES` o `NULL`. Las que tienen foco solo se recomiendan a quien lo eligió
+  (`user_profiles.training_focus`); en la lista aparecen siempre.
+- `exercises.measure` (V31): `REPS` o `SECONDS` (planchas). Es del ejercicio, así vale también para rutinas ya creadas.
 
-No hay tabla separada de templates. Se reutiliza `routines`:
+Las plantillas nuevas se escriben en `tools/routine-templates/templates.txt` (ver su README).
 
-- plantilla global: `user_id = NULL`
-- origen: `source = 'TEMPLATE'`
-- identificador funcional estable: `template_key`
-- tipo de split: `routine_split`
-- categoria: Hipertrofia (`category_id`)
+## Código (`routine/template/`)
 
-Asi se reutiliza toda la logica de dias y ejercicios.
+| Clase                       | Qué hace                                                                    |
+| --------------------------- | --------------------------------------------------------------------------- |
+| `RoutineTemplateService`    | Lista, vista previa, recomendación y copia; normaliza el perfil             |
+| `RoutineTemplateRepository` | Carga todas las plantillas en dos consultas; inserta la copia               |
+| `TemplateRecommender`       | Ordena por puntos en contra (puro)                                          |
+| `TemplateAdapter`           | Reemplaza y recorta; devuelve los cambios (puro)                            |
+| `TemplateRules`             | Si alguien puede hacer un ejercicio: equipo, apoyo, lesión, salud           |
+| `SwapCatalog`               | Lee `routine-swaps.tsv`: escaleras de reemplazo, editables sin migración    |
 
-## Plantillas disponibles (V6)
+## Recomendación
 
-| `template_key`                         | Nivel        | Dias | Min | Split             |
-| -------------------------------------- | ------------ | ---- | --- | ----------------- |
-| `FULL_BODY_BEGINNER_3_DAYS`            | Principiante | 3    | 55  | `FULL_BODY`       |
-| `UPPER_LOWER_BEGINNER_4_DAYS`          | Principiante | 4    | 60  | `UPPER_LOWER`     |
-| `UPPER_LOWER_INTERMEDIATE_4_DAYS`      | Intermedio   | 4    | 70  | `UPPER_LOWER`     |
-| `PUSH_PULL_LEGS_INTERMEDIATE_3_DAYS`   | Intermedio   | 3    | 65  | `PUSH_PULL_LEGS`  |
-| `PUSH_PULL_LEGS_INTERMEDIATE_6_DAYS`   | Intermedio   | 6    | 75  | `PUSH_PULL_LEGS`  |
-| `PPL_UPPER_LOWER_INTERMEDIATE_5_DAYS`  | Intermedio   | 5    | 70  | `PPL_UPPER_LOWER` |
-| `BRO_SPLIT_ADVANCED_5_DAYS`            | Avanzado     | 5    | 80  | `BRO_SPLIT`       |
+Nunca ofrece una plantilla de nivel superior. Con una condición de salud o menos de 18 años, el nivel baja uno.
 
-Todas tienen `objective = 'HYPERTROPHY'`.
+| Motivo                              | Puntos en contra       |
+| ----------------------------------- | ---------------------- |
+| Otro objetivo                       | 35 o 45 si es parecido, 70 si no |
+| Ejercicios que no puede hacer       | hasta 60               |
+| Día de más / de menos               | 14 / 8 cada uno        |
+| Nivel por debajo del suyo           | 12 por nivel           |
+| Desaprovecha el equipo              | 10 por escalón         |
+| Se pasa de tiempo / sobra tiempo    | hasta 20 / hasta 6     |
+| Otra división que la preferida      | 8                      |
+| Eligió foco y la plantilla no lo tiene | 25                  |
 
-## Respuesta API
+## Adaptación
 
-Se devuelve un `RoutineResponse` con `routineSplit`, `source`, `isTemplate`, `templateKey`, `days` y `exercises` (lista plana del primer dia, por compatibilidad). Ver `API.md`.
+1. Reemplaza lo que pide equipo que no tiene, carga una zona lesionada o es un salto con una condición de salud. Baja por
+   la escalera del movimiento y, si no alcanza, pasa a un movimiento vecino. Sin candidato, el ejercicio se quita.
+2. Si el día se pasa más del 10% del tiempo, quita accesorios del final (quedan cuatro) y después series (quedan dos).
 
-## Clonacion
+En casa sin equipo tampoco se dan por hechas la barra ni las paralelas: las dominadas, los fondos y el remo invertido se
+cambian. Con algo de equipo se dejan y la rutina avisa (`needs`). Un banco en casa nunca se da por hecho.
 
-`POST /routines/templates/{id}/use` copia rutina, dias y ejercicios a la cuenta del usuario:
+Sin equipo o sin minutos en el perfil, no se ajusta por eso. `?original=true` devuelve la plantilla sin tocar.
 
-- la copia queda con `source = 'TEMPLATE'` pero sin `template_key`, por lo que `isTemplate = false` y es editable;
-- para entrenar una plantilla hay que clonarla primero (`/workout-log` rechaza rutinas que no son del usuario).
+## En la app (T3 y T4)
 
-## Recomendacion
+- **Nueva rutina › Para ti:** tres sugerencias con lo que coincide (objetivo, días, nivel). La primera es la más indicada;
+  las otras prefieren plantillas escritas para donde entrena.
+- **Plantillas:** todas, por objetivo, con filtros de objetivo, lugar, nivel y días.
+- **Vista previa:** ajustada al perfil, con el resumen por motivo, "Ver cambios", "En lugar de…" en cada reemplazo y "Ver
+  original". "Usar" y "Personalizar" toman la versión que se está viendo. En casa avisa si hace falta barra, paralelas o banco.
+- **Onboarding:** el plan final es la recomendada, ya ajustada, con lo que coincide y "Ver cambios". "Antes de empezar" avisa
+  si es de otro objetivo, si no tiene los días que eligió o, con algo de equipo en casa, si hace falta barra o paralelas. Solo propone la IA como primera
+  opción si el plan llega con algo que no puede hacer (servidor anterior a T2).
+- **Segundos:** `features/exercises/measure.ts`. El historial solo trae el id, así que mira la unidad en el catálogo.
+- **Kcal:** una plancha cuenta sus segundos a 2,8 MET (Compendio 2024, código 02024), sin sumar el lastre. Es el modelo de
+  energía v2: al arrancar, el servidor recalcula las sesiones guardadas con la v1.
+- **Descanso típico:** en una plancha se descuentan sus segundos, no 4 s por repetición (`timed` en `TrainingInsights` y
+  `trainingInsights.ts`). Se calcula al pedir la sesión: las viejas también se corrigen.
+- **Foco:** Perfil › Objetivo y nivel.
 
-Heuristica simple y explicable (`RoutineTemplateController`):
+Con un servidor anterior a T2, la app muestra solo la recomendada y no ofrece el filtro de lugar.
 
-- objetivo principal del usuario (`BUILD_MUSCLE` se normaliza a `HYPERTROPHY`),
-- nivel de experiencia,
-- dias disponibles por semana,
-- duracion por sesion,
-- `user_preferences.preferred_training_style` como desempate.
+## Pendiente
 
-## Limitaciones actuales
-
-- **Editar una plantilla clonada la aplana a un solo dia** (H1 en `SYSTEM_OVERVIEW.md`). Corregido por la Fase 1 del roadmap; hasta entonces, la tarea 0.3 bloquea la edicion de rutinas multi-dia.
-- La recomendacion no usa `user_equipment` ni `user_limitations`, aunque el onboarding ya los guarda.
-- Solo hay plantillas de hipertrofia.
-- La logica y el SQL viven en el controller (H12).
-- No hay tests de recomendacion ni de clonacion.
-
-## Siguientes pasos
-
-Ver `ROADMAP_RUTINAS.md`:
-
-1. Wizard v2 multi-dia que edite plantillas clonadas sin perder dias (Fase 1).
-2. CTA "Usar y empezar" desde el detalle de la plantilla (tarea 2.F8).
-3. Mover la logica a `RoutineTemplateService` con tests (tareas 4.1 y 4.3).
-4. Filtrar por equipamiento y limitaciones del usuario.
-5. Plantillas para otros objetivos (fuerza, perdida de grasa, resistencia).
+- Los nombres de plantillas y ejercicios están solo en español.
+- Pocas plantillas de 2, 5 y 6 días fuera de ganar músculo, y ninguna avanzada para casa.

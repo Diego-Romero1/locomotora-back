@@ -141,9 +141,9 @@ public class WorkoutEnergyService {
                         first.name(), first.nameEn(), first.primaryMuscleGroup(), first.mechanic(), first.equipment(),
                         first.exerciseType(), best == null ? null : best.doubleValue(),
                         group.stream().map(log -> new SetInput(
-                                log.reps(),
+                                log.timed() ? null : log.reps(),
                                 log.weightKg() == null ? null : log.weightKg().doubleValue(),
-                                log.durationSeconds(),
+                                log.timed() && log.reps() != null ? log.reps() : log.durationSeconds(),
                                 log.completedAt())).toList());
             }).toList();
         }

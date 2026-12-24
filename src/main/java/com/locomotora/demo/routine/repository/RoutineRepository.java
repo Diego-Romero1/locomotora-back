@@ -143,7 +143,7 @@ public class RoutineRepository {
     public List<ExerciseResponse> findExercisesForDay(UUID dayId) {
         return jdbcTemplate.query(
                 """
-                SELECT re.id, re.exercise_id, e.name, e.primary_muscle_group, e.equipment, e.instructions,
+                SELECT re.id, re.exercise_id, e.name, e.primary_muscle_group, e.equipment, e.instructions, e.measure,
                        re.sets, re.target_reps, re.reps_min, re.reps_max, re.rest_seconds, re.notes
                 FROM routine_exercises re
                 JOIN exercises e ON e.id = re.exercise_id
@@ -160,7 +160,7 @@ public class RoutineRepository {
             id, name, category, primary_muscle_group, equipment, difficulty,
             created_by_user_id IS NOT NULL AS custom, stress_zones::text AS stress_zones,
             secondary_muscle_groups::text AS secondary_muscle_groups, name_en, exercise_type, mechanic,
-            is_core, thumb_url, media_frames::text AS media_frames, media_author, media_license, media_source_url""";
+            is_core, thumb_url, media_frames::text AS media_frames, media_author, media_license, media_source_url, measure""";
 
     /**
      * Catalogo global mas los ejercicios propios del usuario, liviano: sin descripcion ni tecnica
@@ -217,7 +217,7 @@ public class RoutineRepository {
                           true AS custom, stress_zones::text AS stress_zones,
                           secondary_muscle_groups::text AS secondary_muscle_groups, name_en, exercise_type, mechanic,
                           is_core, thumb_url, media_frames::text AS media_frames, media_author, media_license,
-                          media_source_url
+                          media_source_url, measure
                 """,
                 this::mapExerciseCatalogItem,
                 name,
@@ -299,7 +299,8 @@ public class RoutineRepository {
                 rs.getString("primary_muscle_group"),
                 rs.getString("notes"),
                 rs.getString("equipment"),
-                rs.getString("instructions")
+                rs.getString("instructions"),
+                rs.getString("measure")
         );
     }
 
@@ -329,7 +330,8 @@ public class RoutineRepository {
                 JsonCodes.parse(rs.getString("media_frames")),
                 rs.getString("media_author"),
                 rs.getString("media_license"),
-                rs.getString("media_source_url")
+                rs.getString("media_source_url"),
+                rs.getString("measure")
         );
     }
 

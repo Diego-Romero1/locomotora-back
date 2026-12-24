@@ -25,7 +25,8 @@ public record OnboardingResponse(
         /* Lo salteo: la app no lo vuelve a mostrar al entrar, pero puede completarlo desde Perfil. */
         boolean onboardingSkipped,
         List<String> dietaryPreferences,
-        String medicalNotes
+        String medicalNotes,
+        String trainingFocus
 ) {
     public record LimitationItem(String limitationType, String notes) {
     }

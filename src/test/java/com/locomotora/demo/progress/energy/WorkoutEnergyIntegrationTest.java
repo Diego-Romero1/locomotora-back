@@ -124,6 +124,27 @@ class WorkoutEnergyIntegrationTest {
         assertThat(energy.personalized()).isFalse();
     }
 
+    /** Las planchas guardan segundos en reps; las sesiones de la v1 se recalculan solas al arrancar. */
+    @Test
+    void planksCountTheirSecondsAndOldSessionsAreRecalculated() {
+        UUID userId = user("energy-plank@test.local");
+        weight(userId, "75", "2026-11-01T08:00:00Z");
+        UUID id = session(userId, "2026-12-01T18:00:00Z", "2026-12-01T18:03:00Z", null);
+        log(id, exercise("Plancha"), 1, 1, 50, "0", "2026-12-01T18:01:00Z");
+        log(id, exercise("Plancha"), 1, 2, 45, "0", "2026-12-01T18:02:15Z");
+        assertThat(history.findLogs(id)).extracting(WorkoutHistoryRepository.LogRow::measure).containsOnly("SECONDS");
+        jdbc.update("UPDATE workout_sessions SET energy_model_version = 1, energy_kcal = 23 WHERE id = ?", id);
+
+        service.backfill();
+
+        // 1 MET de 75 kg = 1,3125 kcal/min: 95 s a 2,8 MET y 40 s de descanso a 2.
+        BigDecimal expected = BigDecimal.valueOf(1.3125 * (2.8 * 95 + 2 * 40) / 60);
+        Map<String, Object> stored = jdbc.queryForMap(
+                "SELECT energy_kcal, energy_model_version FROM workout_sessions WHERE id = ?", id);
+        assertThat((BigDecimal) stored.get("energy_kcal")).isCloseTo(expected, within(new BigDecimal("0.02")));
+        assertThat(((Number) stored.get("energy_model_version")).intValue()).isEqualTo(EnergyEstimator.MODEL_VERSION);
+    }
+
     @Test
     void backfillCalculatesPendingSessionsAndAddingTheWeightRefreshesEstimatedOnes() {
         UUID userId = user("energy-backfill@test.local");
@@ -198,6 +219,19 @@ class WorkoutEnergyIntegrationTest {
         assertThat(days.get(0).start().toString()).isEqualTo("2026-11-02");
 
         assertThat(history.findSessionsBetween(userId, from, to, 30)).hasSize(2);
+        // Para compartir: las mismas sesiones y los mismos totales, fila por fila.
+        jdbc.update("UPDATE workout_sessions SET routine_title = 'Fuerza', day_title = 'Pierna' WHERE id = ?", week2);
+        var workouts = history.findPeriodWorkouts(userId, zone, from, to);
+        assertThat(workouts).extracting(WorkoutHistoryRepository.PeriodWorkoutRow::sessionId).containsExactly(lateNight, week2);
+        assertThat(workouts.get(0).day()).hasToString("2026-11-02");
+        assertThat(workouts.get(0).dayTitle()).isNull();
+        assertThat(workouts.get(1).dayTitle()).isEqualTo("Pierna");
+        assertThat(workouts).extracting(WorkoutHistoryRepository.PeriodWorkoutRow::partial).containsExactly(true, false);
+        assertThat(workouts).extracting(WorkoutHistoryRepository.PeriodWorkoutRow::activeSeconds).containsExactly(1800L, 2400L);
+        assertThat(workouts.stream().map(WorkoutHistoryRepository.PeriodWorkoutRow::energyKcal).reduce(BigDecimal.ZERO, BigDecimal::add))
+                .isEqualByComparingTo(totals.energyKcal());
+        assertThat(workouts.stream().map(WorkoutHistoryRepository.PeriodWorkoutRow::volumeKg).reduce(BigDecimal.ZERO, BigDecimal::add))
+                .isEqualByComparingTo(totals.volumeKg());
         assertThat(history.findMuscleEffort(userId, from, to))
                 .extracting(MuscleEffort::completedSets).containsExactly(3);
     }

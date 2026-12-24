@@ -70,10 +70,11 @@ Tambien se aceptan URLs de ngrok (`https://*.ngrok-free.app`).
 | `DELETE` | `/routines/{id}`                    | Soft delete (`is_active = false`)                               |
 | `PUT`    | `/routines/{id}/current`            | R2: elige la rutina actual (la de Hoy). Devuelve la rutina      |
 | `GET`    | `/routine-categories`               | Categorias (Fuerza, Hipertrofia, Cardio, Movilidad, Recovery)   |
-| `GET`    | `/routines/templates?goal=`         | Plantillas globales                                             |
-| `GET`    | `/routines/templates/{id}`          | Detalle de plantilla                                            |
-| `GET`    | `/routines/recommendation`          | Plantilla recomendada segun perfil                              |
-| `POST`   | `/routines/templates/{id}/use`      | Clona una plantilla a la cuenta del usuario                     |
+| `GET`    | `/routines/templates?goal=`         | Plantillas globales, sin dias ni ejercicios                     |
+| `GET`    | `/routines/templates/{id}?original=` | Detalle adaptado al perfil; `original=true` = sin adaptar      |
+| `GET`    | `/routines/recommendation`          | Plantilla recomendada segun perfil, ya adaptada                 |
+| `GET`    | `/routines/recommendations?limit=3` | Las mas indicadas (hasta 10), sin dias ni ejercicios            |
+| `POST`   | `/routines/templates/{id}/use?original=` | Copia la plantilla adaptada (u original) a la cuenta del usuario |
 | `POST`   | `/routines/recommendation/use`      | Clona la plantilla recomendada                                  |
 | `GET`    | `/exercises`                        | Catalogo liviano: global + propios del usuario (`custom`), ETag |
 | `GET`    | `/exercises/{id}`                   | Detalle de un ejercicio visible, con descripcion y tecnica      |
@@ -266,7 +267,14 @@ Cada ejercicio incluye `equipment` (codigo del catalogo, por ejemplo `BARBELL` o
 
 ### Recomendacion
 
-`GET /routines/recommendation` usa objetivo principal (`user_goals`), `experience_level`, dias por semana y duracion del perfil. Normaliza `BUILD_MUSCLE` a `HYPERTROPHY` y usa `user_preferences.preferred_training_style` como desempate.
+Las reglas estan en `ROUTINE_TEMPLATES.md`. Las plantillas traen ademas `template`:
+
+- `place`, `focus`: donde se hace y su foco.
+- `matches`: en que coincide con el perfil (`GOAL`, `DAYS`, `LEVEL`).
+- `original` y `changes`: cambios hechos para el usuario, cada uno con `dayIndex`, `kind` (`SWAPPED`, `REMOVED`, `FEWER_SETS`), `reason` (`EQUIPMENT`, `INJURY`, `HEALTH`, `TIME`), `from` y `to`.
+- `needs`: apoyos que hacen falta en casa (`BAR`, `DIP_BARS`, `BENCH`).
+
+Cada ejercicio de una rutina y del catalogo trae `measure`: `REPS` o `SECONDS`. El perfil (`PATCH /profile` y onboarding) acepta `trainingFocus`: `BALANCED` o `GLUTES`.
 
 ## Entrenamientos
 

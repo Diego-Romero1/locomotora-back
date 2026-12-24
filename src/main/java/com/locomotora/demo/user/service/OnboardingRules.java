@@ -29,6 +29,8 @@ public final class OnboardingRules {
     public static final Set<String> STYLES = Set.of(
             "FULL_BODY", "UPPER_LOWER", "PUSH_PULL_LEGS", "PPL_UPPER_LOWER", "BRO_SPLIT");
 
+    public static final Set<String> FOCUSES = Set.of("BALANCED", "GLUTES");
+
     private OnboardingRules() {
     }
 
@@ -41,6 +43,7 @@ public final class OnboardingRules {
         checkOptional(request.sex(), SEXES, "sex");
         checkOptional(request.activityLevel(), ACTIVITY_LEVELS, "activityLevel");
         checkOptional(request.trainingLocation(), LOCATIONS, "trainingLocation");
+        checkOptional(request.trainingFocus(), FOCUSES, "trainingFocus");
         checkStyle(request.preferredTrainingStyle());
         checkCodes(request.equipment(), EQUIPMENT, "equipment");
         checkCodes(request.healthFlags(), HEALTH_FLAGS, "healthFlags");
@@ -60,6 +63,7 @@ public final class OnboardingRules {
         checkOptional(request.sex(), SEXES, "sex");
         checkOptional(request.activityLevel(), ACTIVITY_LEVELS, "activityLevel");
         checkOptional(request.trainingLocation(), LOCATIONS, "trainingLocation");
+        checkOptional(request.trainingFocus(), FOCUSES, "trainingFocus");
         checkStyle(request.preferredTrainingStyle());
         checkCodes(request.equipment(), EQUIPMENT, "equipment");
         checkCodes(request.healthFlags(), HEALTH_FLAGS, "healthFlags");

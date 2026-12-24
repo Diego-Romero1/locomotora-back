@@ -44,13 +44,15 @@ public final class TrainingInsights {
     /**
      * Un ejercicio con sus series hechas. {@code lastSets}: las de la ultima vez (null o vacio si es la primera).
      * {@code previousBestE1rmKg}: mejor fuerza estimada anterior. {@code restSeconds}: descanso del plan.
+     * {@code timed}: se aguanta (plancha), asi que {@code reps} son segundos.
      */
     public record ExerciseInput(
             List<MuscleShare> muscles,
             Integer restSeconds,
             Double previousBestE1rmKg,
             List<SetInput> sets,
-            List<SetInput> lastSets
+            List<SetInput> lastSets,
+            boolean timed
     ) {
     }
 
@@ -272,7 +274,7 @@ public final class TrainingInsights {
         }
         Progress best = null;
         for (List<SetInput> sets : sessions) {
-            Progress progress = progressOf(new ExerciseInput(exercise.muscles(), null, bestBefore, sets, baseline));
+            Progress progress = progressOf(new ExerciseInput(exercise.muscles(), null, bestBefore, sets, baseline, false));
             if (best == null || BY_MERIT.compare(progress, best) > 0) {
                 best = progress;
             }
@@ -387,13 +389,14 @@ public final class TrainingInsights {
 
     /** Descanso entre series seguidas del mismo ejercicio: tiempo entre las dos menos lo que duro la segunda. */
     private static void addRests(ExerciseInput exercise, List<Double> rests, List<Double> planned) {
-        List<SetInput> timed = exercise.sets().stream()
+        double secondsPerRep = exercise.timed() ? 1 : SECONDS_PER_REP;
+        List<SetInput> done = exercise.sets().stream()
                 .filter(set -> set.completedAt() != null)
                 .sorted(Comparator.comparing(SetInput::completedAt))
                 .toList();
-        for (int i = 1; i < timed.size(); i++) {
-            double gap = Duration.between(timed.get(i - 1).completedAt(), timed.get(i).completedAt()).toMillis() / 1000.0;
-            rests.add(Math.max(0, gap - reps(timed.get(i)) * SECONDS_PER_REP));
+        for (int i = 1; i < done.size(); i++) {
+            double gap = Duration.between(done.get(i - 1).completedAt(), done.get(i).completedAt()).toMillis() / 1000.0;
+            rests.add(Math.max(0, gap - reps(done.get(i)) * secondsPerRep));
             if (exercise.restSeconds() != null && exercise.restSeconds() > 0) {
                 planned.add(exercise.restSeconds().doubleValue());
             }

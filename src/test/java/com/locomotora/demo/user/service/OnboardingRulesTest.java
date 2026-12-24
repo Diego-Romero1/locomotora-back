@@ -31,7 +31,7 @@ class OnboardingRulesTest {
             Integer age, List<String> healthFlags) {
         return new OnboardingRequest(goal, "INTERMEDIATE", 4, 60, new BigDecimal("178"), new BigDecimal("80"),
                 null, equipment, limitations, age == null ? null : bornYearsAgo(age), "FEMALE", "MODERATE",
-                "FULL_GYM", healthFlags);
+                "FULL_GYM", healthFlags, null);
     }
 
     private static OnboardingRequest valid() {
@@ -50,7 +50,7 @@ class OnboardingRulesTest {
         assertEquals(1, VALIDATOR.validate(request("BUILD_MUSCLE", List.of(), List.of(), 30, List.of())).size());
         assertEquals(1, VALIDATOR.validate(request("BUILD_MUSCLE", List.of("BODYWEIGHT"), List.of(), 30, null)).size());
         OnboardingRequest tiny = new OnboardingRequest("BUILD_MUSCLE", "BEGINNER", 3, 45, new BigDecimal("17"),
-                new BigDecimal("80"), null, List.of("BODYWEIGHT"), List.of(), bornYearsAgo(30), null, null, null, List.of());
+                new BigDecimal("80"), null, List.of("BODYWEIGHT"), List.of(), bornYearsAgo(30), null, null, null, List.of(), null);
         assertEquals(1, VALIDATOR.validate(tiny).size());
     }
 
@@ -105,7 +105,7 @@ class OnboardingRulesTest {
 
     private static ProfilePatchRequest patch(String goal, String sex, List<String> equipment, String style) {
         return new ProfilePatchRequest(null, goal, null, null, null, null, null, style, equipment, null, null, sex,
-                null, null, null, null, null);
+                null, null, null, null, null, null);
     }
 
     @Test
@@ -123,13 +123,13 @@ class OnboardingRulesTest {
     void profileIsCompleteWhenRequiredDataIsThere() {
         ProfileRepository.OnboardingProfileSnapshot full = new ProfileRepository.OnboardingProfileSnapshot(
                 new BigDecimal("178"), new BigDecimal("80"), "BEGINNER", 3, 45, false, LocalDate.of(1990, 1, 1),
-                null, null, null, List.of(), true, List.of(), null);
+                null, null, null, List.of(), true, List.of(), null, null);
         assertTrue(OnboardingRules.isComplete(full, true, true));
         assertFalse(OnboardingRules.isComplete(full, false, true));
         assertFalse(OnboardingRules.isComplete(full, true, false));
         ProfileRepository.OnboardingProfileSnapshot noHealth = new ProfileRepository.OnboardingProfileSnapshot(
                 new BigDecimal("178"), new BigDecimal("80"), "BEGINNER", 3, 45, false, LocalDate.of(1990, 1, 1),
-                null, null, null, null, true, List.of(), null);
+                null, null, null, null, true, List.of(), null, null);
         assertFalse(OnboardingRules.isComplete(noHealth, true, true));
     }
 

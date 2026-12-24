@@ -50,7 +50,8 @@ class ExerciseCatalogMigrationTest {
         }
         assertThat(before).hasSizeGreaterThan(100);
 
-        flyway(null).migrate();
+        // Hasta V30: V31 agrega plantillas y ejercicios propios (ver RoutineTemplateIntegrationTest).
+        flyway("30").migrate();
 
         try (Connection connection = connect(); Statement statement = connection.createStatement()) {
             int total = count(statement, "SELECT count(*) FROM exercises WHERE created_by_user_id IS NULL");

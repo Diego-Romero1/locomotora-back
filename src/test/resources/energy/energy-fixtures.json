@@ -1,6 +1,6 @@
 {
-  "_comment": "Casos compartidos del modelo de energia v1. Copia canonica en locomotora-backend/src/test/resources/energy/energy-fixtures.json; la app tiene una copia identica. Generados con un calculo de referencia independiente.",
-  "modelVersion": 1,
+  "_comment": "Casos compartidos del modelo de energia v2. Copia canonica en locomotora-backend/src/test/resources/energy/energy-fixtures.json; la app tiene una copia identica. Generados con un calculo de referencia independiente.",
+  "modelVersion": 2,
   "tolerance": 0.01,
   "classification": [
     {
@@ -1768,6 +1768,187 @@
         "restKcal": 0,
         "totalKcal": 0,
         "exercises": []
+      }
+    },
+    {
+      "name": "Planchas en segundos con hora por serie (una con peso) y un ejercicio de repeticiones",
+      "input": {
+        "profile": {
+          "sex": "MALE",
+          "ageYears": 30,
+          "heightCm": 178,
+          "bodyWeightKg": 75
+        },
+        "activeSeconds": 360,
+        "completedAt": "2026-12-24T18:06:00Z",
+        "exercises": [
+          {
+            "name": "Plancha",
+            "nameEn": null,
+            "primaryMuscleGroup": "Abdomen",
+            "mechanic": "ISOLATION",
+            "equipment": "BODYWEIGHT",
+            "exerciseType": "STRENGTH",
+            "bestE1rmKg": null,
+            "sets": [
+              {
+                "reps": null,
+                "weightKg": null,
+                "durationSeconds": 50,
+                "completedAt": "2026-12-24T18:01:00Z"
+              },
+              {
+                "reps": null,
+                "weightKg": 10,
+                "durationSeconds": 45,
+                "completedAt": "2026-12-24T18:02:15Z"
+              }
+            ]
+          },
+          {
+            "name": "Crunch",
+            "nameEn": null,
+            "primaryMuscleGroup": "Abdomen",
+            "mechanic": "ISOLATION",
+            "equipment": "BODYWEIGHT",
+            "exerciseType": "STRENGTH",
+            "bestE1rmKg": null,
+            "sets": [
+              {
+                "reps": 15,
+                "weightKg": null,
+                "completedAt": "2026-12-24T18:04:15Z"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "restingKcalPerMin": 1.2401,
+        "bodyWeightKg": 75,
+        "bodyWeightEstimated": false,
+        "personalized": true,
+        "workKcal": 12.031,
+        "restKcal": 4.1338,
+        "totalKcal": 16.1648,
+        "exercises": [
+          {
+            "energyClass": "D",
+            "sets": [
+              {
+                "intensity": null,
+                "met": 2.8,
+                "workSeconds": 50,
+                "workKcal": 2.8936,
+                "restSeconds": 10,
+                "restKcal": 0.4134,
+                "kcal": 3.307
+              },
+              {
+                "intensity": null,
+                "met": 2.8,
+                "workSeconds": 45,
+                "workKcal": 2.6043,
+                "restSeconds": 30,
+                "restKcal": 1.2401,
+                "kcal": 3.8444
+              }
+            ],
+            "workKcal": 5.4979,
+            "restKcal": 1.6535,
+            "kcal": 7.1514
+          },
+          {
+            "energyClass": "D",
+            "sets": [
+              {
+                "intensity": 0.6383,
+                "met": 5.2681,
+                "workSeconds": 60,
+                "workKcal": 6.5331,
+                "restSeconds": 60,
+                "restKcal": 2.4803,
+                "kcal": 9.0133
+              }
+            ],
+            "workKcal": 6.5331,
+            "restKcal": 2.4803,
+            "kcal": 9.0134
+          }
+        ]
+      }
+    },
+    {
+      "name": "Plancha lateral en segundos sin hora por serie",
+      "input": {
+        "profile": {
+          "sex": "MALE",
+          "ageYears": 30,
+          "heightCm": 178,
+          "bodyWeightKg": 75
+        },
+        "activeSeconds": 180,
+        "completedAt": null,
+        "exercises": [
+          {
+            "name": "Plancha lateral",
+            "nameEn": null,
+            "primaryMuscleGroup": "Abdomen",
+            "mechanic": null,
+            "equipment": "BODYWEIGHT",
+            "exerciseType": "STRENGTH",
+            "bestE1rmKg": null,
+            "sets": [
+              {
+                "reps": null,
+                "weightKg": null,
+                "durationSeconds": 30
+              },
+              {
+                "reps": null,
+                "weightKg": null,
+                "durationSeconds": 30
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "restingKcalPerMin": 1.2401,
+        "bodyWeightKg": 75,
+        "bodyWeightEstimated": false,
+        "personalized": true,
+        "workKcal": 3.4724,
+        "restKcal": 4.9606,
+        "totalKcal": 8.433,
+        "exercises": [
+          {
+            "energyClass": "D",
+            "sets": [
+              {
+                "intensity": null,
+                "met": 2.8,
+                "workSeconds": 30,
+                "workKcal": 1.7362,
+                "restSeconds": 60,
+                "restKcal": 2.4803,
+                "kcal": 4.2164
+              },
+              {
+                "intensity": null,
+                "met": 2.8,
+                "workSeconds": 30,
+                "workKcal": 1.7362,
+                "restSeconds": 60,
+                "restKcal": 2.4803,
+                "kcal": 4.2164
+              }
+            ],
+            "workKcal": 3.4724,
+            "restKcal": 4.9606,
+            "kcal": 8.433
+          }
+        ]
       }
     }
   ]

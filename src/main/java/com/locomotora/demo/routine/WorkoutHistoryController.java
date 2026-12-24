@@ -2,6 +2,7 @@ package com.locomotora.demo.routine;
 
 import com.locomotora.demo.routine.dto.HistoryDtos.ExerciseHistory;
 import com.locomotora.demo.routine.dto.HistoryDtos.MuscleEffort;
+import com.locomotora.demo.routine.dto.HistoryDtos.PeriodShare;
 import com.locomotora.demo.routine.dto.HistoryDtos.PeriodSummary;
 import com.locomotora.demo.routine.dto.HistoryDtos.SessionDetail;
 import com.locomotora.demo.routine.dto.HistoryDtos.SessionPage;
@@ -86,6 +87,20 @@ public class WorkoutHistoryController {
             @RequestParam(required = false) String previousTo
     ) {
         return historyService.period(tz, from, to, previousFrom, previousTo, Instant.now());
+    }
+
+    /**
+     * Para compartir un periodo: sus dias de rutina y los numeros de los elegidos en {@code workouts} (las
+     * {@code key} separadas por coma; sin elegir, todos).
+     */
+    @GetMapping("/progress/period/share")
+    public PeriodShare periodShare(
+            @RequestParam(required = false) String tz,
+            @RequestParam String from,
+            @RequestParam String to,
+            @RequestParam(required = false) List<String> workouts
+    ) {
+        return historyService.periodShare(tz, from, to, workouts, Instant.now());
     }
 
     /** Kcal y series por grupo muscular de las ultimas semanas (por defecto, solo la actual). */

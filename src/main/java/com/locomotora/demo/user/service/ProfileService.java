@@ -125,6 +125,7 @@ public class ProfileService {
         putIfPresent(columns, "sex", OnboardingRules.upper(request.sex()));
         putIfPresent(columns, "activity_level", OnboardingRules.upper(request.activityLevel()));
         putIfPresent(columns, "training_location", OnboardingRules.upper(request.trainingLocation()));
+        putIfPresent(columns, "training_focus", OnboardingRules.upper(request.trainingFocus()));
         if (request.healthFlags() != null) {
             columns.put("health_flags", com.locomotora.demo.common.JsonCodes.toArray(OnboardingRules.normalizedCodes(request.healthFlags())));
         }
@@ -199,6 +200,11 @@ public class ProfileService {
                 OnboardingRules.upper(normalizeValue(request.trainingLocation())),
                 OnboardingRules.normalizedCodes(request.healthFlags())
         ));
+        if (request.trainingFocus() != null) {
+            java.util.LinkedHashMap<String, Object> focus = new java.util.LinkedHashMap<>();
+            focus.put("training_focus", OnboardingRules.upper(request.trainingFocus()));
+            profileRepository.patchProfile(userId, focus);
+        }
         profileRepository.insertInitialWeight(userId, request.weightKg());
         energyService.refreshIncomplete(userId);
         replaceGoalsForOnboarding(userId, Objectives.canonicalOrRaw(request.goalType()));
@@ -231,7 +237,8 @@ public class ProfileService {
                 profile.healthFlags(),
                 profile.onboardingSkipped(),
                 profile.dietaryPreferences(),
-                profile.medicalNotes()
+                profile.medicalNotes(),
+                profile.trainingFocus()
         );
     }
 

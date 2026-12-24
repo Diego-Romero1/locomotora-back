@@ -34,7 +34,9 @@ public record OnboardingRequest(
         String activityLevel,
         String trainingLocation,
         /* Chequeo de salud: lista vacia = nada aplica. Obligatorio: la pregunta debe responderse. */
-        @NotNull @Size(max = 10) List<String> healthFlags
+        @NotNull @Size(max = 10) List<String> healthFlags,
+        /* BALANCED o GLUTES; null = sin cambios (versiones de la app que no lo preguntan). */
+        String trainingFocus
 ) {
     public record LimitationItem(String limitationType, @Size(max = 300) String notes) {
     }

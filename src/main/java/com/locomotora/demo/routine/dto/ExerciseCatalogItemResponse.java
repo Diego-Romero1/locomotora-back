@@ -12,6 +12,8 @@ import java.util.List;
  *
  * <p>mediaFrames: cuadros de la ilustracion (inicio, final...) que la app alterna, como rutas relativas al
  * servidor de media; mediaAuthor, mediaLicense y mediaSourceUrl son la atribucion que hay que mostrar.
+ *
+ * <p>measure: REPS, o SECONDS si la serie se cuenta en segundos (planchas).
  */
 public record ExerciseCatalogItemResponse(
         String id,
@@ -34,13 +36,25 @@ public record ExerciseCatalogItemResponse(
         List<String> mediaFrames,
         String mediaAuthor,
         String mediaLicense,
-        String mediaSourceUrl
+        String mediaSourceUrl,
+        String measure
 ) {
     public ExerciseCatalogItemResponse {
         stressZones = stressZones == null ? List.of() : List.copyOf(stressZones);
         secondaryMuscles = secondaryMuscles == null ? List.of() : List.copyOf(secondaryMuscles);
         mediaFrames = mediaFrames == null ? List.of() : List.copyOf(mediaFrames);
         exerciseType = exerciseType == null ? "STRENGTH" : exerciseType;
+        measure = measure == null ? "REPS" : measure;
+    }
+
+    public ExerciseCatalogItemResponse(String id, String name, String category, String primaryMuscleGroup,
+            String equipment, String difficulty, String description, String instructions, boolean custom,
+            List<String> stressZones, String muscleGroup, List<String> secondaryMuscles, String nameEn,
+            String exerciseType, String mechanic, boolean core, String thumbUrl, List<String> mediaFrames,
+            String mediaAuthor, String mediaLicense, String mediaSourceUrl) {
+        this(id, name, category, primaryMuscleGroup, equipment, difficulty, description, instructions, custom,
+                stressZones, muscleGroup, secondaryMuscles, nameEn, exerciseType, mechanic, core, thumbUrl, mediaFrames,
+                mediaAuthor, mediaLicense, mediaSourceUrl, null);
     }
 
     public ExerciseCatalogItemResponse(String id, String name, String category, String primaryMuscleGroup,
@@ -48,7 +62,7 @@ public record ExerciseCatalogItemResponse(
             List<String> stressZones) {
         this(id, name, category, primaryMuscleGroup, equipment, difficulty, description, instructions, custom,
                 stressZones, ExerciseGroups.groupOf(primaryMuscleGroup, null), List.of(), null, null, null, true, null,
-                List.of(), null, null, null);
+                List.of(), null, null, null, null);
     }
 
     public ExerciseCatalogItemResponse(String id, String name, String category, String primaryMuscleGroup,

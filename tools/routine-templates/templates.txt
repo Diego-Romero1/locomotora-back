@@ -1,0 +1,228 @@
+# Plantillas de rutinas (V31). Ver README.md.
+#
+# CLAVE | título | objetivo | nivel | división | lugar | foco (- = ninguno) | descanso compuestos,aislados (s)
+#   > descripción
+#   ~ formato de referencia (no se guarda en la base)
+#   Día: Ejercicio 3x8-12; Ejercicio 3x8-12
+
+
+# --- Ganar músculo
+
+FB2_GYM | Cuerpo completo · 2 días | BUILD_MUSCLE | BEGINNER | FULL_BODY | FULL_GYM | - | 120,60
+  > Para quien solo puede ir dos veces: todo el cuerpo en cada visita.
+  ~ Full body clásico
+  Cuerpo completo A: Prensa 45 grados 3x8-12; Press de pecho en máquina 3x8-12; Remo sentado en polea 3x8-12; Curl femoral sentado 3x10-15; Elevaciones laterales 2x12-15; Curl alternado con mancuernas 2x10-15
+  Cuerpo completo B: Sentadilla goblet 3x8-12; Jalón al pecho 3x8-12; Press con mancuernas sentado 3x8-12; Peso muerto rumano con mancuernas 3x8-12; Press con mancuernas inclinado 2x8-12; Extensión de tríceps en polea con cuerda 2x10-15
+
+FB3_INT | Cuerpo completo · Intermedio | BUILD_MUSCLE | INTERMEDIATE | FULL_BODY | FULL_GYM | - | 120,60
+  > Cada músculo tres veces por semana, con un básico pesado distinto cada día.
+  ~ Full body clásico
+  Cuerpo completo A: Sentadilla trasera 4x6-8; Press de banca plano 4x6-8; Remo sentado en polea 3x8-12; Curl femoral acostado 3x10-15; Elevaciones laterales 3x12-15; Extensión de tríceps en polea con cuerda 2x10-15
+  Cuerpo completo B: Peso muerto rumano 4x6-8; Press con mancuernas sentado 3x8-10; Jalón al pecho 4x8-10; Prensa 45 grados 3x10-12; Curl inclinado con mancuernas 3x10-12; Elevación de talones de pie en máquina 3x10-15
+  Cuerpo completo C: Sentadilla hack 3x8-10; Press con mancuernas inclinado 3x8-10; Remo con mancuerna 3x8-12; Hip Thrust 3x8-12; Face Pull 3x12-15; Crunch en polea 3x10-15
+
+FB3_BASIC | Cuerpo completo · Barra y mancuernas | BUILD_MUSCLE | BEGINNER | FULL_BODY | BASIC_GYM | - | 120,60
+  > Para gimnasios sin poleas ni máquinas.
+  ~ Full body clásico
+  Cuerpo completo A: Sentadilla goblet 3x8-12; Press con mancuernas plano 3x8-12; Remo con mancuerna 3x8-12; Puente de glúteos 3x12-15; Elevaciones laterales 2x12-15; Plancha 2x30-45
+  Cuerpo completo B: Peso muerto rumano con mancuernas 3x8-12; Press con mancuernas sentado 3x8-12; Remo invertido 3x6-12; Subida al cajón con rodilla arriba 3x10-12; Curl con barra EZ 2x10-15; Crunch inverso 2x10-15
+  Cuerpo completo C: Zancadas con mancuernas 3x8-12; Press con mancuernas inclinado 3x8-12; Remo con mancuerna 3x8-12; Peso muerto rumano con mancuernas 2x10-12; Curl martillo 2x10-15; Extensión de tríceps con mancuerna sobre la cabeza 2x10-15
+
+UL4_BASIC | Torso / Pierna · Barra y mancuernas | BUILD_MUSCLE | INTERMEDIATE | UPPER_LOWER | BASIC_GYM | - | 150,75
+  > El torso/pierna más usado, sin depender de máquinas.
+  ~ Torso/pierna de 4 días
+  Torso A: Press de banca plano 4x6-8; Remo con barra 4x6-10; Press militar 3x8-10; Remo con mancuerna 3x8-12; Elevaciones laterales 3x12-15; Curl con barra EZ 3x10-12
+  Pierna A: Sentadilla trasera 4x6-8; Peso muerto rumano 3x8-10; Zancadas con mancuernas 3x10-12; Elevación de talones de pie 4x10-15; Crunch inverso 3x10-15
+  Torso B: Press con mancuernas inclinado 4x8-10; Dominadas neutras 4x5-10; Press con mancuernas sentado 3x8-12; Pájaros con mancuernas 3x12-15; Press francés 3x10-12; Curl martillo 3x10-12
+  Pierna B: Hip Thrust 4x8-10; Sentadilla búlgara 3x8-12; Peso muerto rumano con mancuernas 3x10-12; Elevación de talones sentado 4x12-15; Plancha lateral 3x30-45
+
+ARNOLD6 | Arnold split · 6 días | BUILD_MUSCLE | ADVANCED | ARNOLD_SPLIT | FULL_GYM | - | 120,60
+  > Pecho con espalda, hombros con brazos y piernas, dos vueltas por semana.
+  ~ Arnold split
+  Pecho y espalda A: Press de banca plano 4x6-10; Dominadas pronas 4x6-10; Press de banca inclinado 3x8-10; Remo con barra 4x6-10; Aperturas en polea baja 3x12-15; Pullover en polea 3x12-15
+  Hombros y brazos A: Press militar 4x6-10; Elevaciones laterales 4x12-15; Curl con barra 3x8-10; Press de banca cerrado 3x8-10; Curl inclinado con mancuernas 3x10-12; Extensión de tríceps en polea con cuerda 3x10-15
+  Piernas A: Sentadilla trasera 4x6-8; Peso muerto rumano 4x6-10; Extensión de piernas 3x12-15; Curl femoral acostado 3x10-15; Elevación de talones de pie en máquina 4x10-15
+  Pecho y espalda B: Press con mancuernas inclinado 4x8-12; Jalón cerrado 4x8-12; Press de pecho en máquina 3x10-12; Remo sentado en polea 4x8-12; Contractor de pecho 3x12-15; Face Pull 3x12-15
+  Hombros y brazos B: Press con mancuernas sentado 4x8-12; Elevaciones laterales en polea 4x12-15; Deltoide posterior en máquina 3x12-15; Curl martillo 3x10-12; Extensión de tríceps sobre la cabeza en polea 3x10-15; Curl en polea baja 3x12-15
+  Piernas B: Prensa 45 grados 4x10-12; Hip Thrust 4x8-12; Sentadilla búlgara 3x10-12; Curl femoral sentado 3x10-15; Elevación de talones sentado en máquina 4x12-15; Crunch en polea 3x10-15
+
+GLUTE3_GYM | Glúteos y cuerpo completo | BUILD_MUSCLE | BEGINNER | FULL_BODY | FULL_GYM | GLUTES | 120,60
+  > Trabaja todo, con el glúteo primero en cada sesión.
+  ~ Rutinas con foco en glúteo
+  Glúteo y empuje: Empuje de cadera en máquina 4x8-12; Sentadilla goblet 3x8-12; Press de pecho en máquina 3x8-12; Abductores en máquina 3x12-15; Elevaciones laterales 2x12-15
+  Glúteo y tirón: Peso muerto rumano con mancuernas 4x8-12; Jalón al pecho 3x8-12; Patada de glúteo en polea 3x12-15; Remo sentado en polea 3x8-12; Plancha 2x30-45
+  Pierna completa: Prensa 45 grados 3x10-12; Empuje de cadera en máquina 3x10-15; Curl femoral sentado 3x10-15; Press con mancuernas sentado 3x8-12; Pull Through en polea 2x12-15
+
+GLUTE4_GYM | Glúteo y pierna · 4 días | BUILD_MUSCLE | INTERMEDIATE | UPPER_LOWER | FULL_GYM | GLUTES | 120,60
+  > Dos días de tren inferior con énfasis en glúteo y dos de torso.
+  ~ Rutinas con foco en glúteo
+  Glúteo y pierna: Hip Thrust 4x6-10; Sentadilla trasera 3x6-10; Sentadilla búlgara 3x8-12; Abductores en máquina 3x12-15; Elevación de talones de pie en máquina 3x10-15
+  Torso A: Press con mancuernas plano 3x8-12; Jalón al pecho 4x8-12; Press con mancuernas sentado 3x8-12; Remo sentado en polea 3x8-12; Elevaciones laterales 3x12-15
+  Glúteo y femoral: Peso muerto rumano 4x6-10; Empuje de cadera en máquina 4x10-12; Curl femoral acostado 3x10-15; Patada de glúteo en polea 3x12-15; Pull Through en polea 3x12-15
+  Torso y abdomen: Press con mancuernas inclinado 3x8-12; Remo con mancuerna 4x8-12; Curl alternado con mancuernas 3x10-15; Extensión de tríceps en polea con cuerda 3x10-15; Crunch en polea 3x10-15
+
+DB3_HOME | Mancuernas en casa · 3 días | BUILD_MUSCLE | BEGINNER | FULL_BODY | HOME_EQUIPPED | - | 90,60
+  > Un par de mancuernas y espacio en el piso.
+  ~ Full body con mancuernas
+  Cuerpo completo A: Sentadilla goblet 3x8-12; Flexiones clásicas 3x6-12; Remo con mancuerna 3x8-12; Peso muerto rumano con mancuernas 3x8-12; Elevaciones laterales 2x12-15; Curl alternado con mancuernas 2x10-15
+  Cuerpo completo B: Puente de glúteos 3x12-15; Press de hombros de pie con mancuernas 3x8-12; Remo con mancuerna 3x8-12; Zancadas con mancuernas 3x8-12; Extensión de tríceps con mancuerna sobre la cabeza 2x10-15; Plancha 2x30-45
+  Cuerpo completo C: Sentadilla con mancuernas 3x10-12; Flexiones clásicas 3x6-12; Remo con mancuerna 3x10-12; Peso muerto rumano con mancuernas 3x10-12; Pájaros con mancuernas 2x12-15; Curl martillo 2x10-15
+
+DB4_HOME | Mancuernas · Torso / Pierna | BUILD_MUSCLE | INTERMEDIATE | UPPER_LOWER | HOME_EQUIPPED | - | 120,60
+  > Más volumen por músculo cuando tres días ya se quedan cortos.
+  ~ Torso/pierna con mancuernas
+  Torso A: Press en el suelo con mancuernas 4x8-12; Remo con mancuerna 4x8-12; Press de hombros de pie con mancuernas 3x8-12; Elevaciones laterales 3x12-15; Curl alternado con mancuernas 3x10-12
+  Pierna A: Sentadilla goblet 4x8-12; Peso muerto rumano con mancuernas 4x8-12; Sentadilla búlgara 3x8-12; Elevación de talones de pie 3x12-20; Crunch inverso 3x10-15
+  Torso B: Flexiones declinadas 4x8-15; Remo inclinado con mancuernas 4x8-12; Press Arnold 3x8-12; Pájaros con mancuernas 3x12-15; Extensión de tríceps con mancuerna sobre la cabeza 3x10-12
+  Pierna B: Zancada atrás con mancuernas 4x8-12; Hip Thrust unilateral 3x10-15; Peso muerto rumano con mancuernas 3x10-12; Elevación de talones de pie 3x12-20; Plancha lateral 3x30-45
+
+GLUTE3_HOME | Glúteos en casa · Banda y mancuernas | BUILD_MUSCLE | BEGINNER | FULL_BODY | HOME_EQUIPPED | GLUTES | 75,45
+  > Tres sesiones cortas con foco en glúteo y algo de torso.
+  ~ Rutinas con foco en glúteo
+  Glúteo y empuje: Puente de glúteos 4x12-20; Sentadilla goblet 3x10-15; Caminata de monstruo con banda 3x12-20; Flexiones inclinadas 3x8-12; Plancha 2x30-45
+  Glúteo y tirón: Peso muerto rumano con mancuernas 4x10-12; Extensión de cadera con banda 3x12-20; Remo con mancuerna 3x8-12; Patada de glúteo en cuadrupedia 3x12-20; Bicho muerto 2x10-12
+  Pierna completa: Zancadas con mancuernas 3x8-12; Puente de glúteos 4x15-20; Aducción de cadera con banda 2x12-15; Press de hombros con banda 3x10-15; Remo con mancuerna 3x10-12
+
+BW3_MUSCLE | Peso corporal · Tus primeras flexiones | BUILD_MUSCLE | BEGINNER | FULL_BODY | HOME_NONE | - | 90,60
+  > Empieza con versiones fáciles y sube de escalón al llegar al tope de repeticiones.
+  ~ Recommended Routine
+  Cuerpo completo A: Sentadilla con peso corporal 3x12-20; Flexiones inclinadas 3x8-15; Remo con mochila 3x10-15; Puente de glúteos 3x12-20; Plancha 3x20-40
+  Cuerpo completo B: Zancadas caminando sin peso 3x8-12; Flexiones inclinadas abiertas 3x8-15; Remo invertido 3x5-10; Patada de glúteo en cuadrupedia 3x12-20; Crunch inverso 3x10-15
+  Cuerpo completo C: Subida al cajón con rodilla arriba 3x8-12; Flexiones clásicas 3x5-10; Remo con mochila 3x10-15; Puente de glúteos 3x15-20; Bicho muerto 3x8-12
+
+# --- Fuerza
+
+STR3_BEG | Primeros pasos en fuerza | IMPROVE_STRENGTH | BEGINNER | FULL_BODY | FULL_GYM | - | 180,90
+  > Aprende los movimientos con versiones estables antes de cargar la barra.
+  ~ 3×5 para principiantes
+  Fuerza A: Sentadilla goblet 3x6-8; Press con mancuernas plano 3x6-8; Remo sentado en polea 3x6-8; Plancha 3x30-45
+  Fuerza B: Sentadilla guiada 3x5-8; Press con mancuernas sentado 3x6-8; Jalón al pecho 3x6-8; Press Pallof 3x8-12
+  Fuerza C: Prensa 45 grados 3x6-8; Press de pecho en máquina 3x6-8; Remo Hammer 3x6-8; Peso muerto rumano con mancuernas 3x6-8
+
+STR3_5X5 | Fuerza 5×5 | IMPROVE_STRENGTH | INTERMEDIATE | FULL_BODY | BASIC_GYM | - | 180,90
+  > Los cinco básicos con barra; sube un poco el peso cuando completas las series.
+  ~ StrongLifts 5×5
+  Sesión A: Sentadilla trasera 5x5-5; Press de banca plano 5x5-5; Remo con barra 5x5-5
+  Sesión B: Sentadilla trasera 5x5-5; Press militar 5x5-5; Peso muerto 1x5-5; Plancha 3x30-45
+  Sesión C: Sentadilla trasera 3x5-5; Press de banca plano 5x5-5; Remo con barra 5x5-5
+
+PHUL4 | Fuerza y músculo · 4 días | IMPROVE_STRENGTH | INTERMEDIATE | UPPER_LOWER | FULL_GYM | - | 150,75
+  > Dos días pesados y dos de volumen, estilo PHUL.
+  ~ PHUL
+  Torso fuerza: Press de banca plano 4x3-5; Remo con barra 4x3-5; Press militar 3x5-8; Jalón al pecho 3x6-10; Curl con barra EZ 2x6-10
+  Pierna fuerza: Sentadilla trasera 4x3-5; Peso muerto rumano 4x5-6; Prensa 45 grados 3x8-10; Curl femoral acostado 3x6-10; Elevación de talones de pie en máquina 3x6-10
+  Torso volumen: Press con mancuernas inclinado 3x8-12; Remo sentado en polea 3x8-12; Crossover en polea 3x10-15; Elevaciones laterales 3x12-15; Extensión de tríceps en polea con cuerda 3x10-15
+  Pierna volumen: Sentadilla hack 3x8-12; Hip Thrust 3x8-12; Extensión de piernas 3x10-15; Curl femoral sentado 3x10-15; Elevación de talones sentado en máquina 3x12-15
+
+STR4_ADV | Un básico por día | IMPROVE_STRENGTH | ADVANCED | UPPER_LOWER | BASIC_GYM | - | 180,90
+  > Cada sesión gira en torno a un levantamiento pesado, al estilo 5/3/1.
+  ~ 5/3/1
+  Sentadilla: Sentadilla trasera 5x3-5; Sentadilla frontal 3x5-8; Peso muerto rumano 3x6-8; Plancha lateral 3x30-45
+  Press de banca: Press de banca plano 5x3-5; Press de banca cerrado 3x6-8; Remo con barra 4x6-8; Pájaros con mancuernas 3x12-15
+  Peso muerto: Peso muerto 4x3-5; Sentadilla búlgara 3x6-8; Dominadas pronas 4x5-8; Elevaciones de piernas 3x8-12
+  Press militar: Press militar 5x3-5; Press con mancuernas inclinado 3x6-10; Dominadas supinas 3x5-8; Curl con barra EZ 3x8-10
+
+STR3_DB | Fuerza con mancuernas | IMPROVE_STRENGTH | INTERMEDIATE | FULL_BODY | HOME_EQUIPPED | - | 150,75
+  > Pocas repeticiones y variantes a una pierna para que la mancuerna alcance.
+  ~ Dumbbell Stopgap
+  Fuerza A: Sentadilla búlgara 4x5-8; Press en el suelo con mancuernas 4x5-8; Remo con mancuerna 4x5-8; Plancha lateral 3x30-45
+  Fuerza B: Peso muerto rumano con mancuernas 4x5-8; Press de hombros de pie con mancuernas 4x5-8; Remo inclinado con mancuernas 4x5-8; Cuerpo hueco (hollow hold) 3x20-40
+  Fuerza C: Zancada atrás con mancuernas 4x5-8; Flexiones declinadas 4x6-10; Remo con mancuerna 4x5-8; Hip Thrust unilateral 3x6-10
+
+CALI3 | Calistenia · Fuerza con tu peso | IMPROVE_STRENGTH | INTERMEDIATE | FULL_BODY | HOME_NONE | - | 120,60
+  > Dominadas, fondos y flexiones a pocas repeticiones. Necesita barra de dominadas.
+  ~ Recommended Routine
+  Calistenia A: Dominadas neutras 3x5-8; Hip Thrust unilateral 3x5-8; Fondos en paralelas 3x5-8; Remo invertido 3x5-8; Plancha 3x30-60
+  Calistenia B: Dominadas neutras 3x5-8; Curl nórdico en el suelo 3x5-8; Flexiones declinadas 3x5-8; Zancadas caminando sin peso 3x8-12; Cuerpo hueco (hollow hold) 3x20-40
+  Calistenia C: Remo invertido 3x5-8; Hip Thrust unilateral 3x5-8; Fondos en paralelas 3x5-8; Sentadilla con peso corporal 3x15-20; Elevaciones de piernas 3x8-12
+
+# --- Perder grasa
+
+FAT3_GYM | Pierde grasa · Gimnasio | LOSE_WEIGHT | BEGINNER | FULL_BODY | FULL_GYM | - | 45,30
+  > Fuerza de cuerpo completo con descansos cortos para cuidar el músculo mientras bajas.
+  ~ Circuito de fuerza
+  Circuito A: Prensa 45 grados 3x12-15; Press de pecho en máquina 3x12-15; Remo sentado en polea 3x12-15; Curl femoral sentado 3x12-15; Press de hombros en máquina 2x12-15; Plancha 3x30-45
+  Circuito B: Sentadilla goblet 3x12-15; Jalón al pecho 3x12-15; Press con mancuernas inclinado 3x12-15; Peso muerto rumano con mancuernas 3x12-15; Elevaciones laterales 2x12-15; Crunch inverso 3x12-15
+  Circuito C: Subida al cajón con rodilla arriba 3x10-12; Remo Hammer 3x12-15; Press con mancuernas plano 3x12-15; Empuje de cadera en máquina 3x12-15; Escaladores 3x20-30; Bicho muerto 3x10-12
+
+FAT4_GYM | Pierde grasa · Torso / Pierna | LOSE_WEIGHT | INTERMEDIATE | UPPER_LOWER | FULL_GYM | - | 60,45
+  > Un básico con carga y después un bloque denso.
+  ~ Torso/pierna y circuito
+  Torso A: Press de banca plano 4x6-8; Remo sentado en polea 4x10-12; Press con mancuernas sentado 3x10-12; Jalón al pecho 3x12-15; Escaladores 3x20-30
+  Pierna A: Sentadilla trasera 4x6-8; Peso muerto rumano 3x8-10; Prensa 45 grados 3x12-15; Curl femoral acostado 3x12-15; Plancha 3x30-60
+  Torso B: Press con mancuernas inclinado 4x10-12; Remo con mancuerna 4x10-12; Elevaciones laterales 3x12-15; Extensión de tríceps en polea con cuerda 3x12-15; Curl en polea baja 3x12-15
+  Pierna B: Zancadas con mancuernas 3x10-12; Hip Thrust 4x8-12; Swing a una mano con kettlebell 4x15-20; Extensión de piernas 3x12-15; Giro ruso 3x15-20
+
+FAT3_DB | Pierde grasa · Circuito con mancuernas | LOSE_WEIGHT | BEGINNER | FULL_BODY | HOME_EQUIPPED | - | 45,30
+  > Circuito de cuerpo completo en casa, sin saltos.
+  ~ Circuito de fuerza
+  Circuito A: Sentadilla goblet 3x12-15; Flexiones inclinadas 3x8-15; Remo con mancuerna 3x12-15; Puente de glúteos 3x15-20; Escaladores 3x20-30
+  Circuito B: Peso muerto rumano con mancuernas 3x12-15; Press de hombros de pie con mancuernas 3x10-15; Remo con mancuerna 3x12-15; Zancadas con mancuernas 3x10-12; Plancha 3x30-45
+  Circuito C: Sentadilla con mancuernas 3x12-15; Flexiones clásicas 3x6-12; Pájaros con mancuernas 3x12-15; Patada de glúteo en cuadrupedia 3x15-20; Crunch inverso 3x12-15
+
+FAT3_BW | Pierde grasa · Sin equipo y sin saltos | LOSE_WEIGHT | BEGINNER | FULL_BODY | HOME_NONE | - | 40,30
+  > Bajo impacto, silenciosa y apta para un departamento.
+  ~ Circuito con peso corporal
+  Circuito A: Sentadilla con peso corporal 3x12-20; Flexiones inclinadas 3x8-12; Puente de glúteos 3x15-20; Plancha 3x20-40; Patadas alternas boca abajo 3x15-20
+  Circuito B: Zancadas caminando sin peso 3x8-12; Remo con mochila 3x12-15; Patada de glúteo en cuadrupedia 3x15-20; Bicho muerto 3x10-12; Toques de talón alternos 3x15-20
+  Circuito C: Subida al cajón con rodilla arriba 3x10-12; Flexiones inclinadas abiertas 3x8-12; Puente de glúteos 3x15-20; Escaladores 3x15-25; Plancha lateral 3x20-30
+
+FAT4_BW | Intervalos en casa · 4 días | LOSE_WEIGHT | INTERMEDIATE | FULL_BODY | HOME_NONE | - | 30,30
+  > Sesiones cortas e intensas, con saltos.
+  ~ HIIT en casa
+  Intervalos A: Salto en tijera 4x20-30; Flexiones clásicas 4x8-15; Sentadilla con salto 4x10-15; Escaladores 4x20-30; Plancha 3x30-60
+  Fuerza A: Zancadas caminando sin peso 4x10-15; Remo con mochila 4x12-15; Hip Thrust unilateral 3x10-15; Flexiones declinadas 3x8-12; Cuerpo hueco (hollow hold) 3x20-40
+  Intervalos B: Salto estrella 4x10-15; Flexiones abiertas 4x8-15; Salto en zancada 4x10-16; Codo a rodilla 4x15-20; Escaladores 3x20-30
+  Fuerza B: Sentadilla con peso corporal 4x20-25; Flexiones cerradas para tríceps 3x6-12; Remo invertido 4x6-12; Curl nórdico en el suelo 3x5-8; Plancha lateral 3x30-45
+
+# --- Estado general
+
+GEN2_SOFT | Volver a entrenar · 2 días | GENERAL_FITNESS | BEGINNER | FULL_BODY | FULL_GYM | - | 75,60
+  > Máquinas guiadas y poco volumen para retomar con calma.
+  ~ Full body en máquinas
+  Cuerpo completo A: Prensa 45 grados 2x10-15; Press de pecho en máquina 2x10-15; Remo Hammer 2x10-15; Curl femoral sentado 2x10-15; Press Pallof 2x10-12
+  Cuerpo completo B: Empuje de cadera en máquina 2x10-15; Jalón en máquina 2x10-15; Press de hombros en máquina 2x10-15; Extensión de piernas 2x10-15; Bicho muerto 2x8-12
+
+GEN3_GYM | En forma · 3 días de 45 min | GENERAL_FITNESS | BEGINNER | FULL_BODY | FULL_GYM | - | 60,45
+  > Todo el cuerpo en sesiones que entran en el almuerzo.
+  ~ Full body clásico
+  Cuerpo completo A: Sentadilla goblet 3x10-12; Press con mancuernas plano 3x10-12; Jalón al pecho 3x10-12; Peso muerto rumano con mancuernas 3x10-12; Plancha 3x30-45
+  Cuerpo completo B: Prensa 45 grados 3x10-12; Press con mancuernas sentado 3x10-12; Remo sentado en polea 3x10-12; Empuje de cadera en máquina 3x10-12; Press Pallof 3x10-12
+  Cuerpo completo C: Zancadas con mancuernas 3x10-12; Press de pecho en máquina 3x10-12; Remo con mancuerna 3x10-12; Curl femoral sentado 3x10-15; Face Pull 3x12-15
+
+GEN3_DB | En forma en casa · 30 min | GENERAL_FITNESS | BEGINNER | FULL_BODY | HOME_EQUIPPED | - | 45,30
+  > Cinco ejercicios por sesión con un par de mancuernas.
+  ~ Full body con mancuernas
+  Cuerpo completo A: Sentadilla goblet 3x10-12; Flexiones inclinadas 3x8-12; Remo con mancuerna 3x10-12; Puente de glúteos 3x12-15; Plancha 2x30-45
+  Cuerpo completo B: Peso muerto rumano con mancuernas 3x10-12; Press de hombros de pie con mancuernas 3x10-12; Pájaros con mancuernas 3x12-15; Zancadas con mancuernas 3x8-12; Bicho muerto 2x10-12
+  Cuerpo completo C: Sentadilla con mancuernas 3x10-12; Flexiones clásicas 3x6-12; Remo con mancuerna 3x10-12; Puente de glúteos 3x12-15; Plancha lateral 2x20-30
+
+GEN3_BW | En forma sin equipo · 25 min | GENERAL_FITNESS | BEGINNER | FULL_BODY | HOME_NONE | - | 45,30
+  > La puerta de entrada para crear el hábito en casa.
+  ~ Full body con peso corporal
+  Cuerpo completo A: Sentadilla con peso corporal 3x10-15; Flexiones inclinadas 3x6-12; Puente de glúteos 3x12-15; Plancha 3x20-40
+  Cuerpo completo B: Subida al cajón con rodilla arriba 3x8-12; Remo con mochila 3x10-15; Patada de glúteo en cuadrupedia 3x12-15; Bicho muerto 3x8-12
+  Cuerpo completo C: Zancadas caminando sin peso 3x8-12; Flexiones inclinadas abiertas 3x6-12; Puente de glúteos 3x15-20; Plancha lateral 3x15-30
+
+# --- Resistencia
+
+END3_GYM | Resistencia muscular · Gimnasio | IMPROVE_ENDURANCE | BEGINNER | FULL_BODY | FULL_GYM | - | 30,30
+  > Series largas y descansos cortos; complementa correr, ciclismo o deportes de equipo.
+  ~ Circuito de fuerza
+  Circuito A: Prensa 45 grados 3x15-20; Press de pecho en máquina 3x15-20; Remo sentado en polea 3x15-20; Curl femoral sentado 3x15-20; Elevación de talones de pie en máquina 3x15-20; Plancha 3x40-60
+  Circuito B: Sentadilla goblet 3x15-20; Jalón al pecho 3x15-20; Press con mancuernas sentado 3x15-20; Empuje de cadera en máquina 3x15-20; Face Pull 3x15-20; Escaladores 3x20-40
+  Circuito C: Subida al cajón con rodilla arriba 3x15-20; Press con mancuernas plano 3x15-20; Remo Hammer 3x15-20; Peso muerto rumano con mancuernas 3x15-20; Toques de talón alternos 3x20-30; Plancha lateral 3x30-45
+
+END3_KB | Kettlebell · Circuito de 3 días | IMPROVE_ENDURANCE | INTERMEDIATE | FULL_BODY | HOME_KETTLEBELL | - | 45,30
+  > Swings, cargadas y thrusters con una o dos pesas rusas.
+  ~ Entrenamiento con kettlebell
+  Kettlebell A: Swing a una mano con kettlebell 4x15-20; Sentadilla frontal con dos kettlebells 3x10-12; Remo a una mano con kettlebell 3x12-15; Press alterno con kettlebells 3x10-12; Plancha 3x30-60
+  Kettlebell B: Thruster con kettlebells 4x10-12; Peso muerto a una pierna con kettlebell 3x10-12; Flexiones clásicas 3x10-15; Remo alterno con kettlebells 3x10-12; Pase de kettlebell entre las piernas 3x15-20
+  Kettlebell C: Swing a una mano con kettlebell 5x15-20; Cargada a una mano con kettlebell 4x8-10; Levantamiento turco con kettlebell (zancada) 3x3-5; Remo con dos kettlebells 3x12-15; Halo con kettlebell 2x10-12
+
+END3_BW | Resistencia sin equipo | IMPROVE_ENDURANCE | BEGINNER | FULL_BODY | HOME_NONE | - | 30,30
+  > Repeticiones altas para aguantar más, sin material.
+  ~ Circuito con peso corporal
+  Circuito A: Sentadilla con peso corporal 4x20-25; Flexiones inclinadas 4x12-20; Escaladores 4x20-40; Puente de glúteos 3x20-25; Plancha 3x30-60
+  Circuito B: Zancadas caminando sin peso 4x12-20; Remo con mochila 4x15-20; Skipping rápido 4x20-40; Bicho muerto 3x12-16; Toques de talón alternos 3x20-30
+  Circuito C: Subida al cajón con rodilla arriba 4x15-20; Flexiones clásicas 4x8-15; Salto con talones a los glúteos 4x20-40; Patada de glúteo en cuadrupedia 3x20-25; Plancha lateral 3x30-45

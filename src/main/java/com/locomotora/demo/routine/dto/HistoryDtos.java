@@ -208,6 +208,14 @@ public final class HistoryDtos {
     ) {
     }
 
+    /** Un dia de rutina (o entrenamiento libre) hecho en el periodo, y cuantas veces. {@code key} sirve para elegirlo. */
+    public record PeriodWorkout(String key, String routineTitle, String dayTitle, int sessions) {
+    }
+
+    /** Lo que necesita la imagen para compartir un periodo: que se entreno, y los numeros de lo elegido. */
+    public record PeriodShare(List<PeriodWorkout> workouts, PeriodTotals totals, PeriodInsights insights) {
+    }
+
     /** Esfuerzo por grupo muscular principal en un periodo: kcal y series hechas. */
     public record MuscleEffort(String muscleGroup, BigDecimal energyKcal, int completedSets) {
     }

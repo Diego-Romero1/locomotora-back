@@ -14,8 +14,10 @@ import com.locomotora.demo.progress.insights.TrainingInsights.SetInput;
 import com.locomotora.demo.routine.dto.HistoryDtos.ExerciseHistory;
 import com.locomotora.demo.routine.dto.HistoryDtos.MuscleEffort;
 import com.locomotora.demo.routine.dto.HistoryDtos.PeriodBucket;
+import com.locomotora.demo.routine.dto.HistoryDtos.PeriodShare;
 import com.locomotora.demo.routine.dto.HistoryDtos.PeriodSummary;
 import com.locomotora.demo.routine.dto.HistoryDtos.PeriodTotals;
+import com.locomotora.demo.routine.dto.HistoryDtos.PeriodWorkout;
 import com.locomotora.demo.routine.dto.HistoryDtos.Plan;
 import com.locomotora.demo.routine.dto.HistoryDtos.SessionDetail;
 import com.locomotora.demo.routine.dto.HistoryDtos.SessionExercise;
@@ -29,6 +31,7 @@ import com.locomotora.demo.routine.dto.HistoryDtos.WeekStats;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.LogRow;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.PeriodSetRow;
+import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.PeriodWorkoutRow;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.SessionRow;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.WeekRow;
 import java.math.BigDecimal;
@@ -253,14 +256,65 @@ public class WorkoutHistoryService {
                 repository.findMuscleEffort(userId, fromAt, toAt),
                 sessions,
                 totals.sessions(),
-                periodInsights(userId, zone, start, end, now));
+                periodInsights(userId, zone, start, end, now, null));
     }
 
-    private PeriodInsights periodInsights(UUID userId, ZoneId zone, LocalDate start, LocalDate end, Instant now) {
+    /**
+     * Los dias de rutina del periodo y los numeros de los elegidos, con las mismas reglas que {@link #period}.
+     * Sin {@code selected}, todos.
+     */
+    public PeriodShare periodShare(String timeZone, String from, String to, List<String> selected, Instant now) {
+        UUID userId = CurrentUser.id();
+        ZoneId zone = TrainingService.parseZone(timeZone);
+        LocalDate start = parseDate(from, "from");
+        LocalDate end = parseDate(to, "to");
+        validateRange(start, end);
+
+        List<PeriodWorkoutRow> rows = repository.findPeriodWorkouts(userId, zone.getId(),
+                start.atStartOfDay(zone).toInstant(), end.plusDays(1).atStartOfDay(zone).toInstant());
+        Map<String, List<PeriodWorkoutRow>> byWorkout = rows.stream()
+                .collect(Collectors.groupingBy(WorkoutHistoryService::workoutKey, LinkedHashMap::new, Collectors.toList()));
+        List<PeriodWorkout> workouts = byWorkout.entrySet().stream()
+                .map(entry -> new PeriodWorkout(entry.getKey(), entry.getValue().get(0).routineTitle(),
+                        entry.getValue().get(0).dayTitle(), entry.getValue().size()))
+                .toList();
+
+        boolean all = selected == null || selected.isEmpty();
+        List<PeriodWorkoutRow> chosen = all
+                ? rows
+                : rows.stream().filter(row -> selected.contains(workoutKey(row))).toList();
+        if (!all && chosen.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "None of the workouts is in the period");
+        }
+        return new PeriodShare(workouts, sum(chosen), periodInsights(userId, zone, start, end, now,
+                all ? null : chosen.stream().map(PeriodWorkoutRow::sessionId).collect(Collectors.toSet())));
+    }
+
+    /** El mismo dia de la misma rutina, por sus titulos: la sesion los conserva aunque la rutina se borre. */
+    private static String workoutKey(PeriodWorkoutRow row) {
+        String titles = row.routineTitle() + "\n" + row.dayTitle();
+        return UUID.nameUUIDFromBytes(titles.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+    }
+
+    private static PeriodTotals sum(List<PeriodWorkoutRow> rows) {
+        return new PeriodTotals(
+                rows.size(),
+                (int) rows.stream().map(PeriodWorkoutRow::day).distinct().count(),
+                rows.stream().mapToInt(PeriodWorkoutRow::completedSets).sum(),
+                rows.stream().map(PeriodWorkoutRow::volumeKg).reduce(BigDecimal.ZERO, BigDecimal::add),
+                rows.stream().map(PeriodWorkoutRow::energyKcal).reduce(BigDecimal.ZERO, BigDecimal::add),
+                rows.stream().mapToLong(PeriodWorkoutRow::activeSeconds).sum(),
+                (int) rows.stream().filter(PeriodWorkoutRow::partial).count());
+    }
+
+    /** {@code sessionIds}: solo esas sesiones; null, todas las del periodo. */
+    private PeriodInsights periodInsights(
+            UUID userId, ZoneId zone, LocalDate start, LocalDate end, Instant now, Set<UUID> sessionIds) {
         Instant from = start.atStartOfDay(zone).toInstant();
         Map<UUID, List<PeriodSetRow>> byExercise = repository
                 .findPeriodSets(userId, from, end.plusDays(1).atStartOfDay(zone).toInstant())
                 .stream()
+                .filter(row -> sessionIds == null || sessionIds.contains(row.sessionId()))
                 .collect(Collectors.groupingBy(PeriodSetRow::exerciseId, LinkedHashMap::new, Collectors.toList()));
         Map<UUID, List<MuscleShare>> muscles = repository.findMuscleShares(byExercise.keySet());
         Map<UUID, List<SetInput>> before = repository.findBestSessionSetsBefore(userId, byExercise.keySet(), from);
@@ -408,7 +462,8 @@ public class WorkoutHistoryService {
                                             log.weightKg() == null ? null : log.weightKg().doubleValue(),
                                             log.reps(), log.completedAt()))
                                     .toList(),
-                            previous.get(first.exerciseId()));
+                            previous.get(first.exerciseId()),
+                            "SECONDS".equals(first.measure()));
                 })
                 .toList()));
     }

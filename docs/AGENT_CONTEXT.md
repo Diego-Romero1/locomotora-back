@@ -67,7 +67,8 @@ com.locomotora.demo
 ├── user/                            /me, /profile, /profile/photo, /profile/onboarding, /goals
 ├── routine/
 │   ├── RoutineController            /routine, /routines, /routine-categories, /exercises, /workout-log
-│   ├── RoutineTemplateController    /routines/templates, /routines/recommendation  ← SQL en el controller (H12)
+│   ├── RoutineTemplateController    /routines/templates, /routines/recommendation(s)
+│   ├── template/                    plantillas: servicio, recomendador, adaptacion (ver ROUTINE_TEMPLATES.md)
 │   ├── service/                     RoutineService (escritura), RoutineReadService (lectura),
 │   │                                WorkoutLogService, ExerciseProgressService
 │   ├── repository/                  RoutineRepository, RoutineWriteRepository, WorkoutSessionRepository

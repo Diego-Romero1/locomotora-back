@@ -122,7 +122,7 @@ public class ProfileRepository {
                 SELECT height_cm, weight_kg, experience_level, training_days_per_week,
                        session_duration_minutes, onboarding_completed, birth_date, sex, activity_level,
                        training_location, health_flags::text AS health_flags, onboarding_skipped_at,
-                       dietary_preferences::text AS dietary_preferences, medical_notes
+                       dietary_preferences::text AS dietary_preferences, medical_notes, training_focus
                 FROM user_profiles
                 WHERE user_id = ?
                 """,
@@ -140,7 +140,8 @@ public class ProfileRepository {
                         JsonCodes.parse(rs.getString("health_flags")),
                         rs.getObject("onboarding_skipped_at") != null,
                         readStringList(rs.getString("dietary_preferences")),
-                        rs.getString("medical_notes")
+                        rs.getString("medical_notes"),
+                        rs.getString("training_focus")
                 ),
                 userId
         );
@@ -230,7 +231,7 @@ public class ProfileRepository {
     private static final java.util.Set<String> PATCHABLE_COLUMNS = java.util.Set.of(
             "experience_level", "training_days_per_week", "session_duration_minutes", "height_cm", "weight_kg",
             "birth_date", "sex", "activity_level", "training_location", "health_flags", "dietary_preferences",
-            "medical_notes");
+            "medical_notes", "training_focus");
 
     /** Nueva medicion de peso para Progreso, si cambio respecto de la ultima. */
     public void insertWeightIfChanged(UUID userId, BigDecimal weightKg) {
@@ -421,7 +422,8 @@ public class ProfileRepository {
             List<String> healthFlags,
             boolean onboardingSkipped,
             List<String> dietaryPreferences,
-            String medicalNotes
+            String medicalNotes,
+            String trainingFocus
     ) {
     }
 

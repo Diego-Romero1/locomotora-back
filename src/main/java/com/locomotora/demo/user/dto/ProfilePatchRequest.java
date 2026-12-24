@@ -33,6 +33,8 @@ public record ProfilePatchRequest(
         String trainingLocation,
         @Size(max = 10) List<String> healthFlags,
         @Size(max = 12) List<@Size(min = 1, max = 60) String> dietaryPreferences,
-        @Size(max = 1000) String medicalNotes
+        @Size(max = 1000) String medicalNotes,
+        /* BALANCED o GLUTES. */
+        String trainingFocus
 ) {
 }

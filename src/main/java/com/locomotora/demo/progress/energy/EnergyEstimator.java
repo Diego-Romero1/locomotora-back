@@ -9,18 +9,21 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Estimacion de kilocalorias de un entrenamiento de fuerza, serie por serie (modelo v1).
+ * Estimacion de kilocalorias de un entrenamiento de fuerza, serie por serie (modelo v2).
  *
  * <p>Por cada serie hecha: {@code MET de trabajo × gasto en reposo (kcal/min) × reps · 4 s}, con el MET segun la clase
  * del ejercicio (masa muscular, Reis et al. 2017) y la intensidad relativa (peso / mejor 1RM estimado). Antes de cada
  * serie se suma el descanso a 2,0 MET, con tope de 5 min. El gasto en reposo usa Harris-Benedict (METs corregidos del
  * Compendio 2024) o, si falta el perfil, 1 MET estandar.
  *
+ * <p>Las series que se aguantan (planchas) llegan solo con {@code durationSeconds}, sin repeticiones: cuentan esos
+ * segundos a {@link #HOLD_MET}. La v1 tomaba cada segundo como una repeticion de 4 s.
+ *
  * <p>La app tiene la misma formula en {@code src/features/progress/energyEstimate.ts}; las dos pasan los casos de
  * {@code src/test/resources/energy/energy-fixtures.json}. Cambiar una sin la otra rompe esos tests.
  */
 public final class EnergyEstimator {
-    public static final int MODEL_VERSION = 1;
+    public static final int MODEL_VERSION = 2;
     /** Margen que se muestra como rango (± 20 %). */
     public static final double UNCERTAINTY = 0.20;
 
@@ -30,6 +33,8 @@ public final class EnergyEstimator {
     static final double PLYOMETRIC_SECONDS_PER_REP = 2;
     /** Calistenia vigorosa del Compendio: tope para series sin peso externo. */
     static final double BODYWEIGHT_MET_CAP = 8.0;
+    /** Plancha en el Compendio 2024 (codigo 02024). Fijo: no hay medidas por intensidad para graduarlo. */
+    static final double HOLD_MET = 2.8;
     static final double DEFAULT_BODY_WEIGHT_KG = 70;
     /** 1 MET estandar: 3,5 ml O2/kg/min × 5 kcal/L. */
     static final double STANDARD_KCAL_PER_KG_MIN = 0.0175;
@@ -83,6 +88,7 @@ public final class EnergyEstimator {
     public record Profile(String sex, Integer ageYears, Double heightCm, Double bodyWeightKg) {
     }
 
+    /** {@code durationSeconds} sin {@code reps}: una serie que se aguanta (plancha). */
     public record SetInput(Integer reps, Double weightKg, Integer durationSeconds, Instant completedAt) {
     }
 
@@ -242,6 +248,7 @@ public final class EnergyEstimator {
     private static MutableSet work(EnergyClass energyClass, SetInput set, double bestE1rm, double kcalPerMin) {
         int reps = positive(set.reps());
         double weight = positive(set.weightKg());
+        int duration = positive(set.durationSeconds());
         Double intensity = null;
         Double met = null;
         if (energyClass.fixed()) {
@@ -253,9 +260,10 @@ public final class EnergyEstimator {
             if (weight <= 0) {
                 met = Math.min(met, BODYWEIGHT_MET_CAP);
             }
+        } else if (duration > 0) {
+            met = HOLD_MET;
         }
         double secondsPerRep = energyClass == EnergyClass.E ? PLYOMETRIC_SECONDS_PER_REP : SECONDS_PER_REP;
-        int duration = positive(set.durationSeconds());
         double workSeconds = met == null ? 0 : duration > 0 ? duration : reps * secondsPerRep;
         double workKcal = met == null ? 0 : met * kcalPerMin * workSeconds / 60;
         return new MutableSet(intensity, met, workSeconds, workKcal, set.completedAt());

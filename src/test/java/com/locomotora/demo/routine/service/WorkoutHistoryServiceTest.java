@@ -19,6 +19,8 @@ import com.locomotora.demo.progress.energy.WorkoutEnergyService;
 import com.locomotora.demo.progress.insights.TrainingInsights.MuscleShare;
 import com.locomotora.demo.progress.insights.TrainingInsights.ProgressKind;
 import com.locomotora.demo.progress.insights.TrainingInsights.SetInput;
+import com.locomotora.demo.routine.dto.HistoryDtos.PeriodShare;
+import com.locomotora.demo.routine.dto.HistoryDtos.PeriodWorkout;
 import com.locomotora.demo.routine.dto.HistoryDtos.SessionDetail;
 import com.locomotora.demo.routine.dto.HistoryDtos.SessionListItem;
 import com.locomotora.demo.routine.dto.HistoryDtos.SessionPage;
@@ -27,6 +29,8 @@ import com.locomotora.demo.routine.dto.HistoryDtos.SetUpdate;
 import com.locomotora.demo.routine.dto.HistoryDtos.WeekStats;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.LogRow;
+import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.PeriodSetRow;
+import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.PeriodWorkoutRow;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.SessionRow;
 import com.locomotora.demo.routine.repository.WorkoutHistoryRepository.WeekRow;
 import java.math.BigDecimal;
@@ -275,6 +279,51 @@ class WorkoutHistoryServiceTest {
     }
 
     @Test
+    void sharingAPeriodCanMixWorkoutsOrPickSomeOfThem() {
+        UUID torso1 = UUID.randomUUID();
+        UUID legs = UUID.randomUUID();
+        UUID torso2 = UUID.randomUUID();
+        when(repository.findPeriodWorkouts(eq(userId), any(), any(), any())).thenReturn(List.of(
+                workout(torso1, "Torso", 14, 10, "1000", false),
+                workout(legs, "Pierna", 14, 12, "3000", true),
+                workout(torso2, "Torso", 18, 8, "900", false)));
+        when(repository.findPeriodSets(eq(userId), any(), any())).thenReturn(List.of(
+                new PeriodSetRow(press, "Press", torso1, new SetInput(60.0, 8, null)),
+                new PeriodSetRow(squat, "Sentadilla", legs, new SetInput(100.0, 8, null)),
+                new PeriodSetRow(press, "Press", torso2, new SetInput(62.5, 8, null))));
+        when(repository.findMuscleShares(any())).thenReturn(Map.of(
+                press, List.of(new MuscleShare("Pecho", 1)), squat, List.of(new MuscleShare("Cuádriceps", 1))));
+
+        PeriodShare all = service.periodShare("UTC", "2026-12-14", "2026-12-20", null, NOW);
+        assertEquals(List.of("Torso", "Pierna"), all.workouts().stream().map(PeriodWorkout::dayTitle).toList());
+        assertEquals(List.of(2, 1), all.workouts().stream().map(PeriodWorkout::sessions).toList());
+        assertEquals(3, all.totals().sessions());
+        assertEquals(2, all.totals().trainedDays());
+        assertEquals(30, all.totals().completedSets());
+        assertEquals(new BigDecimal("4900"), all.totals().volumeKg());
+        assertEquals(1, all.totals().partialSessions());
+        assertEquals(2, all.insights().muscleSets().size());
+
+        PeriodShare torso = service.periodShare(
+                "UTC", "2026-12-14", "2026-12-20", List.of(all.workouts().get(0).key()), NOW);
+        // La lista para elegir sigue completa; los numeros son solo de lo elegido.
+        assertEquals(all.workouts(), torso.workouts());
+        assertEquals(2, torso.totals().sessions());
+        assertEquals(18, torso.totals().completedSets());
+        assertEquals(0, torso.totals().partialSessions());
+        assertEquals(List.of("Pecho"), torso.insights().muscleSets().stream().map(item -> item.muscle()).toList());
+        assertEquals(List.of("Press"), torso.insights().progress().stream().map(item -> item.name()).toList());
+
+        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ApiException.class,
+                () -> service.periodShare("UTC", "2026-12-14", "2026-12-20", List.of("otra"), NOW)).status());
+    }
+
+    private static PeriodWorkoutRow workout(UUID id, String day, int date, int sets, String volume, boolean partial) {
+        return new PeriodWorkoutRow(id, "Mi rutina", day, LocalDate.of(2026, 12, date), sets,
+                new BigDecimal(volume), new BigDecimal("150"), 3600, partial);
+    }
+
+    @Test
     void countedDaysSkipTheFutureAndTheDaysBeforeTheFirstWorkout() {
         LocalDate start = LocalDate.of(2026, 12, 1);
         LocalDate end = LocalDate.of(2026, 12, 31);
@@ -329,6 +378,7 @@ class WorkoutHistoryServiceTest {
 
     private LogRow log(UUID id, UUID exerciseId, int position, int setNumber, int reps, String weight) {
         return new LogRow(id, exerciseId, exerciseId.equals(squat) ? "Sentadilla" : "Prensa", "Cuádriceps", null,
-                position, setNumber, reps, new BigDecimal(weight), true, null, 8, 10, null, 120, new BigDecimal("20.50"), null);
+                position, setNumber, reps, new BigDecimal(weight), true, null, 8, 10, null, 120, new BigDecimal("20.50"), null,
+                "REPS");
     }
 }

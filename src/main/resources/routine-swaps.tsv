@@ -1,0 +1,60 @@
+# Reemplazos de ejercicios al adaptar una plantilla (T2). Se edita a mano; RoutineTemplateIntegrationTest revisa los nombres.
+# ladder: movimiento, movimiento vecino (si todo el movimiento carga la zona lesionada) y ejercicios, de más equipo a menos.
+# home: movimiento propio de un ejercicio que está en más de una escalera (si no, vale la primera).
+# support: apoyo que el catálogo no registra como equipo (BAR, DIP_BARS, BENCH).
+
+ladder	squat	glute	Sentadilla trasera; Sentadilla frontal; Sentadilla hack; Prensa 45 grados; Sentadilla guiada; Peso muerto con barra hexagonal; Extensión de piernas; Thruster con kettlebells; Sentadilla frontal con dos kettlebells; Sentadilla goblet; Sentadilla con mancuernas; Sentadilla con banda; Sentadilla con salto; Salto en tijera; Salto estrella; Sentadilla con peso corporal
+ladder	lunge	glute	Sentadilla búlgara; Zancada atrás con mancuernas; Zancadas con mancuernas; Levantamiento turco con kettlebell (zancada); Salto en zancada; Subida al cajón con rodilla arriba; Zancadas caminando sin peso
+ladder	hinge	glute	Peso muerto; Peso muerto rumano; Peso muerto rumano enfocado en isquiotibiales; Cargada a una mano con kettlebell; Swing a una mano con kettlebell; Peso muerto a una pierna con kettlebell; Peso muerto rumano con mancuernas; Curl femoral sentado; Curl femoral acostado; Curl nórdico en el suelo; Puente de glúteos
+ladder	glute	-	Hip Thrust; Empuje de cadera en máquina; Pull Through en polea; Patada de glúteo en polea; Hip Thrust unilateral; Extensión de cadera con banda; Puente de glúteos; Patada de glúteo en cuadrupedia
+ladder	hip	glute	Abductores en máquina; Caminata de monstruo con banda; Aducción de cadera con banda; Patada de glúteo en cuadrupedia
+ladder	push	fly	Press de banca plano; Press de banca inclinado; Press de banca cerrado; Press de pecho en máquina; Fondos en paralelas; Press con mancuernas plano; Press con mancuernas inclinado; Press en el suelo con mancuernas; Flexiones declinadas; Flexiones cerradas para tríceps; Flexiones clásicas; Flexiones abiertas; Flexiones inclinadas; Flexiones inclinadas abiertas
+ladder	fly	rear	Crossover en polea; Contractor de pecho; Aperturas en polea baja; Aperturas con mancuernas; Cruce de pecho con banda; Flexiones inclinadas
+ladder	over	lat	Press militar; Press de hombros en máquina; Press con mancuernas sentado; Press Arnold; Press alterno con kettlebells; Press de hombros de pie con mancuernas; Press de hombros con banda
+ladder	vpull	row	Dominadas pronas; Dominadas supinas; Dominadas neutras; Jalón al pecho; Jalón en máquina; Jalón cerrado; Pullover en polea; Pullover con mancuerna; Jalón con banda; Remo con mancuerna; Remo a una mano con kettlebell; Remo invertido; Remo con mochila; Jalón boca abajo en el suelo
+ladder	row	rear	Remo con barra; Remo sentado en polea; Remo Hammer; Remo con mancuerna; Remo inclinado con mancuernas; Remo con dos kettlebells; Remo alterno con kettlebells; Remo a una mano con kettlebell; Remo con banda; Remo invertido; Remo con mochila; Jalón boca abajo en el suelo
+ladder	lat	rear	Elevaciones laterales en polea; Elevaciones laterales; Elevaciones laterales con banda
+ladder	rear	core	Face Pull; Deltoide posterior en máquina; Pájaros con mancuernas; Separación de banda
+ladder	curl	rear	Curl con barra; Curl con barra EZ; Curl en polea baja; Curl inclinado con mancuernas; Curl alternado con mancuernas; Curl martillo
+ladder	tri	push	Press francés; Extensión de tríceps en polea con cuerda; Extensión de tríceps sobre la cabeza en polea; Extensión de tríceps con mancuerna sobre la cabeza; Patada de tríceps con mancuernas; Rompecráneos con banda; Extensión de tríceps con peso corporal
+ladder	legcurl	glute	Curl femoral acostado; Curl femoral sentado; Peso muerto rumano con mancuernas; Curl nórdico en el suelo; Puente de glúteos
+ladder	calf	core	Elevación de talones de pie en máquina; Elevación de talones sentado en máquina; Elevación de talones de pie; Elevación de talones sentado; Elevación de talones con banda
+ladder	core	-	Crunch en polea; Press Pallof; Elevaciones de piernas; Pase de kettlebell entre las piernas; Giro ruso; Cuerpo hueco (hollow hold); Crunch inverso; Bicho muerto; Codo a rodilla; Toques de talón alternos; Plancha lateral; Plancha
+ladder	burst	core	Skipping rápido; Salto con talones a los glúteos; Escaladores
+ladder	mob	-	Halo con kettlebell; Separación de banda; Patadas alternas boca abajo
+
+home	Curl femoral sentado	legcurl
+home	Curl femoral acostado	legcurl
+home	Curl nórdico en el suelo	legcurl
+home	Puente de glúteos	glute
+home	Remo con mochila	row
+
+support	Dominadas pronas	BAR
+support	Dominadas supinas	BAR
+support	Dominadas neutras	BAR
+support	Elevaciones de piernas	BAR
+support	Remo invertido	BAR
+support	Extensión de tríceps con peso corporal	BAR
+support	Fondos en paralelas	DIP_BARS
+support	Press con mancuernas plano	BENCH
+support	Press con mancuernas inclinado	BENCH
+support	Aperturas con mancuernas	BENCH
+support	Pullover con mancuerna	BENCH
+support	Curl inclinado con mancuernas	BENCH
+
+# muscle: escalera para un ejercicio que no está en ninguna, según su músculo principal.
+muscle	Pecho	push
+muscle	Espalda	row
+muscle	Lumbares	hinge
+muscle	Trapecio	rear
+muscle	Hombros	lat
+muscle	Bíceps	curl
+muscle	Antebrazos	curl
+muscle	Tríceps	tri
+muscle	Abdomen	core
+muscle	Glúteos	glute
+muscle	Cuádriceps	squat
+muscle	Isquiotibiales	legcurl
+muscle	Pantorrillas	calf
+muscle	Aductores	hip
+muscle	Abductores	hip

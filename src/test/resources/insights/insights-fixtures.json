@@ -1443,6 +1443,82 @@
         "medianRestSeconds": null,
         "plannedRestSeconds": null
       }
+    },
+    {
+      "name": "Planchas: los segundos no son repeticiones de 4 s",
+      "input": {
+        "plannedSets": 4,
+        "exercises": [
+          {
+            "name": "Plancha",
+            "muscles": [
+              {
+                "muscle": "Abdomen",
+                "share": 1
+              }
+            ],
+            "restSeconds": 30,
+            "previousBestE1rmKg": null,
+            "timed": true,
+            "sets": [
+              {
+                "weightKg": null,
+                "reps": 45,
+                "completedAt": "2026-12-24T18:01:00Z"
+              },
+              {
+                "weightKg": null,
+                "reps": 45,
+                "completedAt": "2026-12-24T18:02:15Z"
+              },
+              {
+                "weightKg": null,
+                "reps": 45,
+                "completedAt": "2026-12-24T18:03:30Z"
+              },
+              {
+                "weightKg": null,
+                "reps": 45,
+                "completedAt": "2026-12-24T18:04:50Z"
+              }
+            ],
+            "lastSets": null
+          }
+        ]
+      },
+      "expected": {
+        "muscleSets": [
+          {
+            "muscle": "Abdomen",
+            "direct": 4,
+            "indirect": 0,
+            "total": 4
+          }
+        ],
+        "muscleVolume": [],
+        "volumeKg": 0,
+        "comparableVolume": null,
+        "progress": [
+          {
+            "kind": "FIRST_TIME",
+            "weightKg": 0,
+            "reps": 45,
+            "previousWeightKg": null,
+            "previousReps": null,
+            "deltaKg": 0,
+            "deltaReps": 0
+          }
+        ],
+        "improved": 0,
+        "compared": 0,
+        "plan": {
+          "doneSets": 4,
+          "plannedSets": 4,
+          "percent": 100
+        },
+        "medianRestSeconds": 30,
+        "plannedRestSeconds": 30
+      }
     }
   ]
 }

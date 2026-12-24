@@ -92,7 +92,7 @@ Los identificadores (H1, H2…) se usan en el roadmap.
 
 ### Medios: deuda técnica
 
-- **H12** — `RoutineTemplateController` (626 líneas) tiene SQL y lógica de negocio en el controller, y duplica mapeos de `RoutineRepository`.
+- **H12** (resuelto 2026-12-24, ver `ROUTINE_TEMPLATES.md`) — `RoutineTemplateController` (626 líneas) tiene SQL y lógica de negocio en el controller, y duplica mapeos de `RoutineRepository`.
 - **H13** — Consultas N+1: listar rutinas hace una consulta por día y otra por ejercicio de cada día. Lo mismo en `/progress/activity`.
 - **H14** — `routineCategoriesAvailable()` consulta `information_schema` en cada request. V2 ya es obligatoria, así que el chequeo sobra.
 - **H15** — Cobertura de tests mínima: 1 test de contexto y 5 de `RoutineService`. Nada para registro de entrenamientos, plantillas ni frontend.
